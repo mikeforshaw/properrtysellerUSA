@@ -4,11 +4,19 @@
 
 Open the downloaded HTML in a browser to search, rank, shortlist and export records. Each download contains the latest committed scan. The hosted version reads the latest deployed snapshot. Your reviews and shortlist stay in your browser on the device and origin where you entered them. Clearing site data removes them.
 
+### Qualify an address
+
+[Open address qualification](https://mikeforshaw.github.io/properrtysellerUSA/#qualify). Search the monitored inventory by address, city or ZIP. The daily scan checks Shelby Land Bank seller records against the parcel ID, street, city/state and ZIP. An available listing with a positive published price can prefill the review. Pending or unavailable parcels retain their status and research evidence. Published prices and reviewed contracts are labelled separately. The buyer budget is optional for screening.
+
+For Cleveland single-family properties the screen selects up to five closed-sale candidates from the same ZIP, within 0.75 miles, within 20% of living area and within 25 years of age, sold within the prior year. It excludes flagged foreclosure candidates, nominal transfers below $10,000 and identifiable repeated multi-parcel consideration. At least three candidates are required for an estimate. Inspect the linked transfers and current condition before entering an independently reviewed value. The valuation screen does not automatically approve a 10% deal or a contract assignment. Other markets show available source evidence and the remaining questions.
+
+The live site uses GitHub Pages. To deploy the same dashboard on Vercel, import this existing repository with its root directory as the project root. The included vercel.json publishes public. On a vercel.app domain the dashboard checks the daily GitHub snapshot first and falls back to the deployed snapshot.
+
 ### Coverage
 
 The Shelby pilot monitors one trustee's Tennessee notices and the county land-bank layer for single-family classifications inside Memphis. Cleveland uses the city's public parcel analytics layer for flagged single-family parcels and recent corporate acquisitions. The HUD scan covers Memphis, Birmingham, Dallas, Fort Worth, Cleveland, Toledo, Columbus, Indianapolis and the Missouri sides of St. Louis and Kansas City. Geographic filters include markets with matching inventory. The Sources & markets tab also lists monitored cities with zero current results.
 
-A foreclosure flag or auction notice is a research lead. Check the underlying proceeding, seller, title and timing. Land-bank and HUD records need confirmation with the seller. Neither feed supplies a reliable asking price or verified current market value. Record seller terms and an independently supported as-is value in Deal review before using the 10% filter. A tax assessment, opening bid or historical transaction alone cannot qualify a record. The app searches public primary sources independently of Tranchi.
+A foreclosure flag or auction notice is a research lead. Check the underlying proceeding, seller, title and timing. Land-bank and HUD records need confirmation with the seller. For Shelby parcels, address qualification independently checks the seller catalogue for a current asking price. A HUD inventory record alone supplies no verified asking price. Record seller terms and an independently supported as-is value in Deal review before using the 10% filter. A tax assessment, opening bid or historical transaction alone cannot qualify a record. The app searches public primary sources independently of Tranchi.
 
 ### Priority and buyer evidence
 
@@ -29,6 +37,7 @@ Requires Python 3.11+ and lxml. From the repository root:
 ```sh
 python -m pip install -r requirements.txt
 python scripts/refresh.py
+python scripts/qualify.py
 python scripts/publish.py
 python -m http.server 8000 --directory public
 ```

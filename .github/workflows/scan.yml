@@ -30,6 +30,8 @@ jobs:
         id: collect
         continue-on-error: true
         run: python scripts/refresh.py
+      - name: Qualify addresses against seller and parcel evidence
+        run: python scripts/qualify.py
       - run: python scripts/publish.py
       - name: Publish latest research to the repository
         run: |

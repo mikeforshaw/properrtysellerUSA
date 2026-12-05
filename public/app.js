@@ -25,13 +25,13 @@ const nextStep={
  'Foreclosure flag':'Check the court docket, current owner and sale status. The city flag alone supplies no auction date.'
 };
 const refs={'Land bank':['https://public-sctn.epropertyplus.com/landmgmtpub/app/base/propertySearch','Land-bank catalogue'],'HUD REO':['https://www.hudhomestore.gov/','HUD listings'],'Foreclosure flag':['https://cuyahogacounty.gov/sheriff/civil/foreclosure-sales','County foreclosure sales']};
-let data,leads=[],buyers=[],view='leads',limit=30,visible=[],selected;
+let data,leads=[],buyers=[],view='overview',limit=30,visible=[],selected;
 let notes={};
 try {notes=JSON.parse(localStorage.getItem('propertyseller-reviews-v1')||'{}')||{};} catch {}
 const review = p => notes[p.id]||{};
 function ready(p){
  const n=review(p);
- return n.rights && n.title && n.permission && n.expires>=day() && n.price>0 && n.value>0 && Number.isFinite(n.fee) && Number.isFinite(n.costs) && n.limit>0 && n.price+n.fee+n.costs<=n.limit;
+ return n.priceBasis!=='asking' && n.valueBasis!=='screen' && n.rights && n.title && n.permission && n.expires>=day() && n.price>0 && n.value>0 && Number.isFinite(n.fee) && Number.isFinite(n.costs) && n.limit>0 && n.price+n.fee+n.costs<=n.limit;
 }
 function market(p){return ['Memphis','Cordova','Bartlett','Arlington','Collierville','Germantown','Millington','Lakeland','Eads'].includes(p.city)&&p.state==='TN'?'Memphis':(['Fort Worth','Dallas'].includes(p.city)&&p.state==='TX'?'Dallas–Fort Worth':p.city);}
 function matches(p){return buyers.filter(b=>b.state===p.state && market(p)===market(b) && (!b.zips.length || b.zips.includes(p.zip)));}
@@ -42,12 +42,142 @@ function factors(p){
  if(m.some(b=>b.kind==='Published brief'))score.push([15,'published buyer geography']);
  if(m.some(b=>b.kind==='Recorded buyer'))score.push([10,'recorded buyer geography']);
  if(s.status==='Retrieved' && Date.now()-Date.parse(s.success)<172800000)score.push([5,'recent retrieval']);
- if(n.price>0 && n.value>0)score.push([n.price/n.value<=0.1?15:5,'documented price and value']);
+ if(reviewedNumbers(n))score.push([n.price/n.value<=0.1?15:5,'documented price and value']);
  if(ready(p))score.push([20,'contract review complete']);
  return score;
 }
-function score(p){return factors(p).reduce((a,r)=>a+r[0],0);}
-function stat(n,label){return '<div class="stat"><strong>'+n.toLocaleString()+'</strong><span>'+label+'</span></div>';}
+function score(p){const c=parcelEvidence(p).catalog;if(c&&!c.available&&!review(p).rights)return 0;return factors(p).reduce((a,r)=>a+r[0],0);}
+function parcelEvidence(p){
+ const q=data.qualification||{};
+ return {catalog:q.catalog?.[p.id],sales:q.oh?.rows?.[p.id],oh:q.oh||{}};
+}
+function recent(d,days=3){
+ const age=Date.now()-Date.parse(d);
+ return Number.isFinite(age)&&age>=-86400000&&age<days*86400000;
+}
+function currentAsk(c){return c?.available&&c.ask>0&&recent(c.checked);}
+function draftValue(e){return e.sales?.estimate>0&&recent(e.oh.checked,7)?e.sales.estimate:null;}
+function reviewedNumbers(n){return n.price>0&&n.value>0&&n.valueBasis!=='screen';}
+function draftFor(p){
+ const n={...review(p)},e=parcelEvidence(p);
+ if(!(n.price>0)&&currentAsk(e.catalog)){n.price=e.catalog.ask;n.priceBasis='asking';n.priceEvidence=e.catalog.url;n.priceDate=e.catalog.checked;}
+ if(!(n.value>0)&&draftValue(e)){n.value=e.sales.estimate;n.valueBasis='screen';n.valueEvidence=p.url;n.valueDate=e.oh.checked;}
+ return n;
+}
+function evidenceSummary(p){
+ const e=parcelEvidence(p),c=e.catalog;
+ if(c&&!c.available)return c.status||'Seller availability unconfirmed';
+ if(currentAsk(c))return 'Seller asks '+money(c.ask);
+ if(draftValue(e))return 'Comparable sales · '+money(e.sales.estimate);
+ if(p.assessment>0||c?.assessment>0)return 'Tax valuation available';
+ return 'Primary record available';
+}
+function renderQualification(p){
+ const {catalog:c,sales:t,oh}=parcelEvidence(p),source=data.sources[p.source];
+ const ask=currentAsk(c),assess=c?.assessment||p.assessment;
+ const lines=[];
+ if(c){
+  lines.push('<p><b>'+esc(c.status||'Status unconfirmed')+'</b> · '+esc(c.use||'Use unreported')+' · '+link(c.url,'Seller parcel')+' · checked '+esc(c.checked)+'</p>');
+  if(c.ask>0)lines.push('<p>'+ (ask?'Published seller asking price': 'Catalogue price on record')+' <b>'+money(c.ask)+'</b>'+(ask?'':' · availability or freshness needs confirmation')+'</p>');
+ }
+ if(!ask)lines.push('<p class="small">'+esc(p.route==='Trustee notice'?'The trustee notice gives an auction date. Obtain a price directly from the owner for a pre-auction purchase.':p.route==='HUD REO'?'Check the HUD listing with its case number for an active asking price.':'A current, available seller quote needs confirmation.')+'</p>');
+ if(assess>0)lines.push('<p>Tax-roll value <b>'+money(assess)+'</b> · '+(c?.year?esc(c.year):'parcel layer dated '+esc(short(source.edition)))+' · '+link(c?.url||p.url,'Valuation source')+'</p>');
+ if(ask&&assess>0)lines.push('<p class="small">Asking price is '+(100*c.ask/assess).toFixed(1)+'% of the tax-roll value.</p>');
+ if(t?.lastSale)lines.push('<p>Last recorded transfer <b>'+money(t.lastSale.amount)+'</b> · '+esc(t.lastSale.date)+' · '+link(p.url,'Transfer record')+'</p>');
+ if(t?.comps?.length){
+  lines.push('<h4>Comparable-sale screen</h4><p>'+ (t.estimate?'Indicative value <b>'+money(t.estimate)+'</b>':'Fewer than three candidate sales. A value estimate is unavailable.')+' · '+t.comps.length+' candidate sales · '+esc(oh.checked)+'</p>');
+  lines.push('<p class="small">Same ZIP, within 0.75 miles, ±20% living area and ±25 years of age. Sales in the past year. The median sale price per square foot is applied to '+esc(t.area.toLocaleString())+' ft². Check condition, renovations and whether each transfer was an ordinary market sale.</p>');
+  lines.push('<details><summary>Inspect sale evidence ('+t.comps.length+')</summary>'+t.comps.map(([id,miles])=>{
+   const s=oh.sales?.[id];return s?'<p>'+link(s.url,s.address)+'<br>'+money(s.price)+' · '+esc(s.date)+' · '+esc(s.area.toLocaleString())+' ft² · '+esc(miles)+' mi</p>':'';
+  }).join('')+'</details>');
+ }else if(!assess)lines.push('<p class="small">An independent as-is valuation or suitable closed sales are still needed.</p>');
+ const brief=matches(p).find(b=>b.kind==='Published brief'&&b.max>0);
+ if(brief)lines.push('<p>Published buyer ceiling <b>'+money(brief.max)+'</b> · '+link(brief.url,'Buyer criteria')+'. Confirm budget for this property separately.</p>');
+ return '<section class="evidence-board"><h3>Address qualification</h3><div class="small">Matched record '+esc(p.id)+' · '+link(p.url,'Original source')+'</div>'+lines.join('')+'</section>';
+}
+function basisChoice(name,label,value,options){
+ return '<label>'+esc(label)+'<select name="'+name+'">'+options.map(([k,t])=>'<option value="'+k+'" '+(value===k?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
+}
+function renderQueue(active){
+ byId('info').textContent='Search the monitored inventory by address, ZIP or city. Select a record to open its evidence and prefilled deal review.';
+ const query=byId('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const place=byId('market').value;
+ const sorted=active.filter(p=>{
+  const hay=[p.address,p.zip,p.city,p.state,p.id].join(' ').toLowerCase();
+  return (!place||market(p)===place)&&query.every(w=>hay.includes(w));
+ }).map(p=>{
+  const e=parcelEvidence(p);
+  const rank=currentAsk(e.catalog)?4:draftValue(e)?3:e.catalog&&!e.catalog.available?0:p.assessment?2:1;
+  return {p,rank};
+ }).sort((a,b)=>b.rank-a.rank||a.p.address.localeCompare(b.p.address));
+ const issues=data.qualification?.issues||[];
+ byId('more').hidden=sorted.length<=limit;
+ byId('results').innerHTML=(issues.length?'<p class="panel">'+esc(issues.join(' · '))+'</p>':'')+'<p class="small">'+sorted.length.toLocaleString()+' matching records</p><div class="qrows">'+sorted.slice(0,limit).map(({p})=>'<button class="qrow" data-property="'+esc(p.id)+'"><span><strong>'+esc(p.address)+'</strong><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></span><span>'+esc(evidenceSummary(p))+' →</span></button>').join('')+'</div>'+(sorted.length?'':'<p class="empty">No matching record in this scan. Try a street name or ZIP.</p>');
+}
+
+const sections = {
+ qualify:['Qualification','Qualify an address','Find the seller’s terms, inspect the valuation evidence and complete a deal review.'],
+ overview:['Overview','Market overview','Your property pipeline, buyer activity and upcoming sale dates.'],
+ leads:['Opportunities','Property opportunities','Find a property, inspect its source and review potential buyers.'],
+ buyers:['Investors','Investor directory','Compare published buyer criteria and recorded purchases in each market.'],
+ saved:['Shortlist','Your shortlist','Properties saved for closer review on this device.'],
+ ready:['Investor offers','Reviewed investor offers','Contracts you have reviewed for assignment rights, timing and buyer budget.'],
+ sources:['Sources & markets','Sources and coverage','Check each feed’s last successful retrieval and what it covers.']
+};
+const routeHelp = [
+ ['Trustee notice','A trustee has advertised a sale date.'],
+ ['Land bank','Publicly held parcels to check with the seller.'],
+ ['HUD REO','HUD-owned homes to check for availability.'],
+ ['Foreclosure flag','A parcel record that needs a court docket check.']
+];
+function atTarget(p) {
+ const n=review(p);
+ if(n.priceBasis==='asking'&&n.priceEvidence){
+  const c=parcelEvidence(p).catalog;
+  if(!currentAsk(c)||c.ask!==n.price)return false;
+ }
+ return reviewedNumbers(n) && n.price/n.value<=0.1;
+}
+function stat(n,label,detail,tab){
+ return '<button class="stat" data-go="'+tab+'"><span>'+esc(label)+'</span><strong>'+n.toLocaleString()+'</strong><small>'+esc(detail)+'</small></button>';
+}
+function pageView(){
+ try{
+  const owner=window.parent!==window?window.parent:window;
+  const name=owner.location.hash.slice(1);
+  return Object.hasOwn(sections,name)?name:'overview';
+ }catch{return 'overview';}
+}
+function navigate(tab,filters={}) {
+ if(!Object.hasOwn(sections,tab))return;
+ view=tab;limit=30;
+ try{const owner=window.parent!==window?window.parent:window;owner.history.replaceState(null,'','#'+tab);}catch{}
+ byId('search').value='';byId('market').value='';byId('route').value='';byId('target').checked=Boolean(filters.target);
+ if(filters.market)options('market',[filters.market],'All markets');
+ if(filters.route)options('route',[filters.route],'All opportunity types');
+ byId('market').value=filters.market||'';byId('route').value=filters.route||'';
+ render();
+}
+function renderOverview(active){
+ const counts=new Map();
+ for(const p of active)counts.set(market(p),(counts.get(market(p))||0)+1);
+ const markets=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const marketsHtml=markets.map(([place,n])=>
+  '<button class="chart-row" data-go="leads" data-market="'+esc(place)+'"><span class="chart-name">'+esc(place)+'</span><span class="track" aria-hidden="true"><i class="fill" style="width:'+100*n/markets[0][1]+'%"></i></span><span class="count">'+n.toLocaleString()+'</span></button>').join('');
+ const notices=active.filter(p=>p.auction).sort((a,b)=>a.auction.localeCompare(b.auction)||a.address.localeCompare(b.address));
+ const calendar=notices.slice(0,3).map(p=>{
+  const date=new Date(p.auction+'T12:00:00Z');
+  return '<button class="notice" data-property="'+esc(p.id)+'"><time datetime="'+esc(p.auction)+'"><small>'+date.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})+'</small><b>'+date.getUTCDate()+'</b></time><span><strong>'+esc(p.address)+'</strong><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></span><span class="arr" aria-hidden="true">→</span></button>';
+ }).join('');
+ const signals=routeHelp.map(([route,meaning])=>'<button class="signal" data-go="leads" data-route="'+esc(route)+'"><i aria-hidden="true"></i><span><strong>'+esc(route)+'</strong><small>'+esc(meaning)+'</small></span><span class="count">'+active.filter(p=>p.route===route).length.toLocaleString()+'</span></button>').join('');
+ const matchesTarget=active.filter(atTarget).length;
+ const priced=active.filter(p=>reviewedNumbers(review(p))).length;
+ byId('results').innerHTML='<div class="overview-grid"><section class="sheet"><div class="sheethead"><h2>Records by market</h2><p>Select a market to see its property records.</p></div>'+(marketsHtml||'<p>No active records in this scan.</p>')+'<button class="sheetfooter" data-go="sources">See all monitored markets →</button></section>'+
+ '<section class="sheet"><div class="sheethead"><h2>Upcoming trustee sales</h2><p>Advertised dates. Confirm the schedule with the trustee.</p></div>'+(calendar||'<p>No future sale dates in this scan.</p>')+'<button class="sheetfooter" data-go="leads" data-route="Trustee notice">View trustee notices →</button></section>'+
+ '<section class="sheet"><div class="sheethead"><h2>What triggered each lead</h2><p>Each record links to the evidence behind it.</p></div>'+signals+'</section>'+
+ '<section class="sheet focus"><h2>Your 10% price target</h2><strong class="ratio">'+matchesTarget.toLocaleString()+'</strong><p>properties at or below 10% of their entered as-is value</p><h3>Valuation coverage</h3><p>'+priced.toLocaleString()+' of '+active.length.toLocaleString()+' records have both a seller price and an as-is value entered on this device.</p><button class="primary" data-go="leads" data-target="true">View target matches →</button> <button class="sheetfooter" data-go="qualify">Qualify an address →</button></section></div>';
+}
+
 function propertyCandidates(){return leads.filter(p=>!p.auction||p.auction>=day());}
 function options(id,values,all){
  const select=byId(id),old=select.value;
@@ -56,19 +186,30 @@ function options(id,values,all){
 }
 function render(){
  const active=propertyCandidates(),isBuyer=view==='buyers',isSources=view==='sources';
- byId('stats').innerHTML=stat(active.length,'Property records')+stat(buyers.length,'Investor prospects')+stat(active.filter(p=>review(p).saved).length,'Shortlisted')+stat(active.filter(ready).length,'Reviewed investor offers');
+ const home=view==='overview';
+ const [crumb,title,subtitle]=sections[view];
+ byId('crumb').textContent=crumb;byId('page-title').textContent=title;byId('subtitle').textContent=subtitle;
+ document.title=title+' | PropertySeller USA';
+ const recorded=buyers.filter(b=>b.kind==='Recorded buyer').length;
+ byId('stats').innerHTML=stat(active.length,'Property records',new Set(active.map(market)).size+' markets with records','leads')+
+   stat(buyers.length,'Investor prospects',recorded+' repeat buyers','buyers')+
+   stat(active.filter(p=>review(p).saved).length,'Shortlisted','Saved on this device','saved')+
+   stat(active.filter(ready).length,'Investor offers','Reviewed for assignment','ready');
+ byId('stats').hidden=!home;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===view)));
- byId('filters').hidden=isSources;byId('export').hidden=isSources;
- byId('routelabel').hidden=isBuyer;byId('targetlabel').hidden=isBuyer;
+ byId('filters').hidden=home||isSources;byId('export').hidden=home||isSources||view==='qualify';byId('info').hidden=home;
+ if(home){visible=[];byId('more').hidden=true;renderOverview(active);return;}
+ byId('routelabel').hidden=isBuyer||view==='qualify';byId('targetlabel').hidden=isBuyer||view==='qualify';
  if(isSources){renderSources();return;}
  options('market',(isBuyer?buyers:active).map(market),'All markets');
+ if(view==='qualify'){renderQueue(active);return;}
  options('route',active.map(p=>p.route),'All opportunity types');
  let rows=(isBuyer?buyers:active).filter(p=>(!byId('market').value||market(p)===byId('market').value));
  const q=byId('search').value.trim().toLowerCase();
  rows=rows.filter(p=>[p.name,p.address,p.city,p.state,p.zip,...(p.zips||[])].join(' ').toLowerCase().includes(q));
  if(!isBuyer)rows=rows.filter(p=>{
    const n=review(p);
-   return (!byId('route').value||p.route===byId('route').value) && (view!=='saved'||n.saved) && (view!=='ready'||ready(p)) && (!byId('target').checked||(n.price>0 && n.value>0 && n.price/n.value<=0.1));
+   return (!byId('route').value||p.route===byId('route').value) && (view!=='saved'||n.saved) && (view!=='ready'||ready(p)) && (!byId('target').checked||atTarget(p));
  });
  const scores=new Map();
  if(!isBuyer){rows.forEach(p=>scores.set(p.id,score(p)));rows.sort((a,b)=>scores.get(b.id)-scores.get(a.id)||a.address.localeCompare(b.address));}
@@ -78,40 +219,63 @@ function render(){
  if(!rows.length){byId('results').innerHTML='<div class="empty">'+({saved:'Open a property and choose “Save to shortlist”.',ready:'No reviewed contracts match. Open a property to record its price, value, buyer budget and verified contract rights.'}[view]||'No records meet these filters. Try another market or review the source coverage.')+'</div>';return;}
  if(isBuyer){byId('results').innerHTML='<div class="cards">'+rows.slice(0,limit).map(b=>'<article class="card"><small>'+esc(b.kind)+'</small><h3>'+esc(b.name)+'</h3><p>'+esc(b.city+', '+b.state)+'</p><p>'+esc(b.note||((b.count||0)+' parcels acquired across '+b.dates+' dates. Median recorded price '+money(b.median)+'. Latest acquisition '+b.latest+'.'))+'</p>'+link(b.url,'Buyer evidence')+'</article>').join('')+'</div>';return;}
  byId('results').innerHTML='<table><thead><tr><th>Property</th><th>Evidence</th><th>Price / value</th><th>Priority</th></tr></thead><tbody>'+rows.slice(0,limit).map(p=>{
- const n=review(p);return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+(n.value>0&&n.price>0?(100*n.price/n.value).toFixed(1)+'%':'Unverified')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
+ const n=review(p),c=parcelEvidence(p).catalog;return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+(n.value>0&&n.price>0?(100*n.price/n.value).toFixed(1)+'%'+(n.valueBasis==='screen'?' (screen)':''):(currentAsk(c)?'Ask '+money(c.ask):c&&!c.available?esc(c.status):'Unverified'))+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
 }
 function renderSources(){
  byId('more').hidden=true;byId('info').textContent='Last scan '+short(data.checked)+'. The publisher’s edition can predate retrieval.';
  byId('results').innerHTML='<div class="cards">'+Object.values(data.sources).map(s=>'<article class="card"><small>'+esc(s.status)+'</small><h3>'+esc(s.name)+'</h3><p>'+s.rows.length+' records · last successful scan '+esc(short(s.success))+' · publisher edition '+esc(short(s.edition))+'</p>'+(s.issue?'<p>'+esc(s.issue)+'. Retained evidence may be incomplete or out of date.</p>':'')+link(s.url,'Source')+'</article>').join('')+'</div><h3 class="sub">Market coverage</h3><div class="cards">'+coverage.map(([city,state,note,url])=>'<article class="card"><h3>'+esc(city+', '+state)+'</h3><p>'+esc(note)+'</p>'+link(url,'Market reference')+'</article>').join('')+'</div>';
 }
-const fields={price:'Seller / contract price ($)',value:'Supported as-is value ($)',fee:'Proposed assignment fee ($)',costs:'Other buyer closing costs ($)',limit:'Confirmed buyer purchase budget ($)'};
+const fields={price:'Seller / contract price ($)',value:'As-is value or screening estimate ($)',fee:'Proposed assignment fee ($)',costs:'Other buyer closing costs ($)',limit:'Confirmed buyer budget ($, optional for screening)'};
 function openRecord(p){
- selected=p;const n=review(p),s=data.sources[p.source],m=matches(p);
- byId('body').innerHTML='<h2>'+esc(p.address)+'</h2><p>'+esc(p.city+', '+p.state+' '+p.zip)+'</p><div class="panel stack"><p><b>'+esc(p.route)+'</b> · '+esc(p.id)+'</p><p>'+esc(nextStep[p.route])+'</p><p>'+link(p.url,'Original record')+(refs[p.route]?' · '+link(...refs[p.route]):'')+'</p><p class="small">Last retrieved '+esc(short(s.success))+' · publisher edition '+esc(short(s.edition))+'. '+esc(p.auction?'Advertised sale '+p.auction+'. ':'')+esc(p.assessment?'Tax market value '+money(p.assessment)+'. ':'')+'</p></div><h3 class="sub">Why it ranks '+score(p)+'</h3><p class="small">'+esc(factors(p).map(([v,t])=>'+'+v+' '+t).join(' · '))+'</p><h3 class="sub">Potential buyers in this geography</h3><p class="small">'+(m.length?m.slice(0,8).map(b=>link(b.url,b.name)).join(' · '):'No matching buyer evidence yet.')+'</p><h3 class="sub">Deal review</h3><p class="small">Enter amounts from your evidence. Use an as-is valuation and a buyer budget inclusive of your fee and buyer closing costs. Reviews stay in this browser.</p><form id="reviewForm"><div class="panel grid">'+Object.entries(fields).map(([key,title])=>'<label>'+esc(title)+'<input type="number" step="0.01" min="'+(['fee','costs'].includes(key)?'0':'0.01')+'" name="'+key+'" value="'+esc(n[key]??'')+'"></label>').join('')+'<label>Contract right expires on<input type="date" name="expires" value="'+esc(n.expires||'')+'"></label></div><label>Evidence reference or review notes<input style="width:100%" name="reference" maxlength="700" value="'+esc(n.reference||'')+'"></label><div class="checks">'+[['saved','Save to shortlist'],['rights','Signed purchase agreement permits assignment'],['title','Title, deadlines and seller payoff reviewed'],['permission','Required consents, disclosures and marketing rights confirmed']].map(([key,title])=>'<label><input type="checkbox" name="'+key+'" '+(n[key]?'checked':'')+'> '+esc(title)+'</label>').join('')+'</div><p id="calc"></p><button class="primary">Save review</button><span id="formmsg" role="status"></span></form>';
+ selected=p;const n=draftFor(p),s=data.sources[p.source],m=matches(p);
+ byId('body').innerHTML='<h2 id="recordtitle">'+esc(p.address)+'</h2><p>'+esc(p.city+', '+p.state+' '+p.zip)+'</p>'+renderQualification(p)+'<div class="panel stack"><p><b>'+esc(p.route)+'</b> · '+esc(p.id)+'</p><p>'+esc(nextStep[p.route])+'</p><p>'+link(p.url,'Original record')+(refs[p.route]?' · '+link(...refs[p.route]):'')+'</p><p class="small">Last retrieved '+esc(short(s.success))+' · publisher edition '+esc(short(s.edition))+'. '+esc(p.auction?'Advertised sale '+p.auction+'. ':'')+esc(p.assessment?'Tax market value '+money(p.assessment)+'. ':'')+'</p></div><h3 class="sub">Why it ranks '+score(p)+'</h3><p class="small">'+esc(score(p)===0?'The seller does not currently list the parcel as available.':factors(p).map(([v,t])=>'+'+v+' '+t).join(' · '))+'</p><h3 class="sub">Potential buyers in this geography</h3><p class="small">'+(m.length?m.slice(0,8).map(b=>link(b.url,b.name)).join(' · '):'No matching buyer evidence yet.')+'</p><h3 class="sub">Deal review</h3><p class="small">Enter amounts from your evidence. Use an as-is valuation and a buyer budget inclusive of your fee and buyer closing costs. Reviews stay in this browser.</p><form id="reviewForm"><div class="panel grid">'+Object.entries(fields).map(([key,title])=>'<label>'+esc(title)+'<input type="number" step="0.01" min="'+(['fee','costs'].includes(key)?'0':'0.01')+'" name="'+key+'" value="'+esc(n[key]??'')+'"></label>').join('')+basisChoice('priceBasis','Price evidence',n.priceBasis||'entered',[['entered','Manually entered seller terms'],['asking','Published asking price'],['contract','Signed contract price']])+basisChoice('valueBasis','Valuation evidence',n.valueBasis||'reviewed',[['reviewed','Independently reviewed as-is value'],['screen','Preliminary comparable-sale estimate']])+'<label>Contract right expires on<input type="date" name="expires" value="'+esc(n.expires||'')+'"></label></div><label>Evidence reference or review notes<input style="width:100%" name="reference" maxlength="700" value="'+esc(n.reference||'')+'"></label><div class="checks">'+[['saved','Save to shortlist'],['rights','Signed purchase agreement permits assignment'],['title','Title, deadlines and seller payoff reviewed'],['permission','Required consents, disclosures and marketing rights confirmed']].map(([key,title])=>'<label><input type="checkbox" name="'+key+'" '+(n[key]?'checked':'')+'> '+esc(title)+'</label>').join('')+'</div><p id="calc"></p><button class="primary">Save review</button><span id="formmsg" role="status"></span></form>';
  const f=byId('reviewForm');
- function calc(){const values=new FormData(f);const amount=k=>values.get(k)===''?NaN:Number(values.get(k));const pct=amount('price')/amount('value')*100;const room=amount('limit')-amount('price')-amount('fee')-amount('costs');byId('calc').textContent=(Number.isFinite(pct)?'Price / as-is value '+pct.toFixed(1)+'%. ':'')+(Number.isFinite(room)?'Remaining purchase budget '+money(room)+'.':'');}
+ const evidenceNote=document.createElement('p');evidenceNote.className='small';
+ evidenceNote.innerHTML=[n.priceEvidence?'Price source '+link(n.priceEvidence,short(n.priceDate)):'',n.valueEvidence?'Valuation source '+link(n.valueEvidence,short(n.valueDate)):''].filter(Boolean).join(' · ');
+ f.prepend(evidenceNote);
+ function calc(){const values=new FormData(f);const amount=k=>values.get(k)===''?NaN:Number(values.get(k));const pct=amount('price')/amount('value')*100;const room=amount('limit')-amount('price')-amount('fee')-amount('costs');byId('calc').textContent=(Number.isFinite(pct)?'Price / as-is value '+pct.toFixed(1)+'%. ':'')+(amount('value')>0?'10% price ceiling '+money(amount('value')*0.1)+'. ':'')+(Number.isFinite(room)?'Remaining purchase budget '+money(room)+'.':'');}
  f.oninput=calc;calc();
- f.onsubmit=e=>{e.preventDefault();const values=new FormData(f),next={};Object.keys(fields).forEach(k=>{if(values.get(k)!=='')next[k]=Number(values.get(k));});['rights','title','permission','saved'].forEach(k=>next[k]=values.has(k));next.expires=values.get('expires');next.reference=values.get('reference').trim();notes[p.id]=next;
+ f.onsubmit=e=>{e.preventDefault();const values=new FormData(f),next={};Object.keys(fields).forEach(k=>{if(values.get(k)!=='')next[k]=Number(values.get(k));});['rights','title','permission','saved'].forEach(k=>next[k]=values.has(k));next.expires=values.get('expires');next.reference=values.get('reference').trim();
+ next.priceBasis=values.get('priceBasis');next.valueBasis=values.get('valueBasis');
+ for(const k of ['price','value']){
+  if(next[k]===n[k]&&next[k+'Basis']===n[k+'Basis']&&n[k+'Evidence']){
+   next[k+'Evidence']=n[k+'Evidence'];next[k+'Date']=n[k+'Date'];
+  }
+ }
+ notes[p.id]=next;
  try{localStorage.setItem('propertyseller-reviews-v1',JSON.stringify(notes));byId('formmsg').textContent=' Saved on this device.';}catch{byId('formmsg').textContent=' Browser storage unavailable. Changes last for this session.';}render();};
  if(!byId('detail').open)byId('detail').showModal();
 }
 function exportCsv(){
  let header,values;
  if(view==='buyers'){header=['Name','Market','Evidence type','Last recorded purchase','Source'];values=visible.map(b=>[b.name,market(b),b.kind,b.latest,b.url]);}
- else{header=['Address','City','State','ZIP','Evidence','Priority','Contract price','As-is value','Assignment fee','Buyer closing costs','Buyer budget','Assignment review','Source'];values=visible.map(p=>{const n=review(p);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.value,n.fee,n.costs,n.limit,ready(p)?'Reviewed':'Research only',p.url];});}
+ else{header=['Address','City','State','ZIP','Evidence','Priority','Seller / contract price','Price basis','As-is value / estimate','Value basis','Assignment fee','Buyer closing costs','Buyer budget','Assignment review','Source'];values=visible.map(p=>{const n=review(p);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.priceBasis,n.value,n.valueBasis,n.fee,n.costs,n.limit,ready(p)?'Reviewed':'Research only',p.url];});}
  const cell=v=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
  const url=URL.createObjectURL(new Blob(['\ufeff'+[header,...values].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='propertyseller-'+view+'-'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 async function start(){
- try{const inline=byId('embedded');if(inline)data=JSON.parse(inline.textContent);else{const response=await fetch('data/snapshot.json',{cache:'no-cache'});if(!response.ok)throw Error('Snapshot unavailable');data=await response.json();}
+ try{const inline=byId('embedded');if(inline)data=JSON.parse(inline.textContent);else{
+  const endpoints=location.hostname.endsWith('.vercel.app')?['https://raw.githubusercontent.com/mikeforshaw/properrtysellerUSA/main/public/data/snapshot.json','data/snapshot.json']:['data/snapshot.json'];
+  for(const endpoint of endpoints){
+   try{const response=await fetch(endpoint,{cache:'no-cache',signal:AbortSignal.timeout(10000)});if(!response.ok)continue;
+    const candidate=await response.json();if(candidate.sources&&Array.isArray(candidate.briefs)){data=candidate;break;}
+   }catch{}
+  }
+  if(!data)throw Error('Snapshot unavailable');
+ }
  Object.entries(data.sources).forEach(([key,s])=>{if(key!=='investors')leads.push(...s.rows.map(p=>({...p,source:key})));});
  buyers=[...data.briefs,...data.sources.investors.rows];const problems=Object.values(data.sources).filter(s=>s.status!=='Retrieved').length;
  byId('stamp').textContent='Scan '+short(data.checked)+(problems?' · '+problems+' feeds need review':' · all feeds retrieved')+(Date.now()-Date.parse(data.checked)>172800000?' · snapshot overdue':'');
- document.querySelector('nav').onclick=e=>{if(!e.target.dataset.tab)return;view=e.target.dataset.tab;limit=30;byId('search').value='';byId('market').value='';byId('route').value='';byId('target').checked=false;render();};
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-tab],button[data-go]');
+  if(!button)return;
+  navigate(button.dataset.tab||button.dataset.go,button.dataset);
+  window.scrollTo(0,0);
+ });
  byId('filters').oninput=()=>{limit=30;render();};byId('more').onclick=()=>{limit+=30;render();};
  byId('results').onclick=e=>{const button=e.target.closest('[data-property]');if(button)openRecord(leads.find(p=>p.id===button.dataset.property));};
- byId('export').onclick=exportCsv;byId('close').onclick=()=>byId('detail').close();render();
- }catch(e){byId('info').textContent='The research snapshot could not be loaded. Reload the hosted dashboard or open the standalone edition.';byId('stamp').textContent='Snapshot unavailable';}
+ byId('export').onclick=exportCsv;byId('close').onclick=()=>byId('detail').close();view=pageView();render();
+ }catch(e){byId('info').hidden=false;byId('info').textContent='The research snapshot could not be loaded. Reload the hosted dashboard or open the standalone edition.';byId('stamp').textContent='Snapshot unavailable';}
 }
 start();

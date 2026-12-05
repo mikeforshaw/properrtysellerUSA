@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153a32"><title>PropertySeller USA | Acquisition desk</title><link rel="stylesheet" href="styles.css"></head>
-<body><header><div class="brand"><span class="mark" aria-hidden="true">⌂</span> PropertySeller <b>USA</b></div><div class="edition" id="stamp">Loading research…</div></header>
-<main><div class="intro"><div><div class="eyebrow">Acquisition desk</div><h1>Property opportunities</h1><p>Find properties to investigate and buyers active in the same market.</p></div><button id="export" class="primary">Export results ↓</button></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172d31"><title>PropertySeller USA | Acquisition desk</title><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#main">Skip to dashboard</a>
+<aside class="rail"><div class="brand"><i aria-hidden="true">⌂</i><span>PropertySeller<small>USA</small></span></div>
+<nav aria-label="Workspace">
+<button data-tab="overview" aria-pressed="true"><span aria-hidden="true">◫</span>Overview</button>
+<button data-tab="qualify"><span aria-hidden="true">⌕</span>Qualify an address</button>
+<button data-tab="leads"><span aria-hidden="true">⌂</span>Opportunities</button>
+<button data-tab="buyers"><span aria-hidden="true">◎</span>Investors</button>
+<button data-tab="saved"><span aria-hidden="true">☆</span>Shortlist</button>
+<button data-tab="ready"><span aria-hidden="true">▤</span>Investor offers</button>
+<button data-tab="sources"><span aria-hidden="true">≋</span>Sources &amp; markets</button></nav>
+<div class="railfoot"><span class="dot"></span>Daily scan <strong>11:17 UTC</strong></div></aside>
+<main id="main"><header><span>Acquisition desk <b>/</b> <strong id="crumb">Overview</strong></span><span id="stamp">Loading research…</span></header>
+<div class="intro"><div><h1 id="page-title">Market overview</h1><p id="subtitle">Your property pipeline, buyer activity and upcoming sale dates.</p></div><button id="export" class="primary" hidden>Export results ↓</button></div>
 <section class="stats" aria-label="Portfolio overview" id="stats"></section>
-<nav aria-label="Workspace"><button data-tab="leads" aria-pressed="true">Opportunities</button><button data-tab="buyers">Investors</button><button data-tab="saved">Shortlist</button><button data-tab="ready">Investor offers</button><button data-tab="sources">Sources &amp; markets</button></nav>
-<section id="filters"><label>Search<input id="search" type="search" placeholder="Address, ZIP or buyer"></label><label>Market<select id="market"></select></label><label id="routelabel">Opportunity type<select id="route"></select></label><label id="targetlabel"><input type="checkbox" id="target"> At or below 10% of value</label></section>
-<p id="info" role="status"></p><section id="results" aria-label="Results"></section><button id="more" hidden>Show more</button></main>
-<dialog id="detail"><div class="dhead"><div class="eyebrow">Property record</div><button id="close" aria-label="Close property record">Close ×</button></div><div id="body"></div></dialog>
+<section id="filters" hidden><label>Search<input id="search" type="search" placeholder="Address, ZIP or buyer"></label><label>Market<select id="market"></select></label><label id="routelabel">Opportunity type<select id="route"></select></label><label id="targetlabel"><input type="checkbox" id="target"> At or below 10% of value</label></section>
+<p id="info" role="status"></p><section id="results" aria-label="Dashboard results"></section><button id="more" hidden>Show more</button></main>
+<dialog id="detail" aria-labelledby="recordtitle"><div class="dhead"><div class="eyebrow">Property record</div><button id="close" aria-label="Close property record">Close ×</button></div><div id="body"></div></dialog>
 <script src="app.js"></script></body></html>

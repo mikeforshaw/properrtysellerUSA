@@ -14,7 +14,7 @@
 <main id="main"><header><span>Acquisition desk <b>/</b> <strong id="crumb">Overview</strong></span><span id="stamp">Loading research…</span></header>
 <div class="intro"><div><h1 id="page-title">Market overview</h1><p id="subtitle">Your property pipeline, buyer activity and upcoming sale dates.</p></div><button id="export" class="primary" hidden>Export results ↓</button></div>
 <section class="stats" aria-label="Portfolio overview" id="stats"></section>
-<section id="filters" hidden><label>Search<input id="search" type="search" placeholder="Address, ZIP or buyer"></label><label>Market<select id="market"></select></label><label id="routelabel">Opportunity type<select id="route"></select></label><label id="targetlabel"><input type="checkbox" id="target"> At or below 10% of value</label></section>
+<section id="filters" hidden><label>Search<input id="search" type="search" placeholder="Address, ZIP or buyer"></label><label>Market<select id="market"></select></label><label id="routelabel">Opportunity type<select id="route"></select></label><label id="targetlabel"><input type="checkbox" id="target"> At or below <span id="filter-pct"></span> of value</label><div id="filter-target-control" hidden></div></section>
 <p id="info" role="status"></p><section id="results" aria-label="Dashboard results"></section><button id="more" hidden>Show more</button></main>
 <dialog id="detail" aria-labelledby="recordtitle"><div class="dhead"><div class="eyebrow">Property record</div><button id="close" aria-label="Close property record">Close ×</button></div><div id="body"></div></dialog>
 <script src="app.js"></script></body></html>

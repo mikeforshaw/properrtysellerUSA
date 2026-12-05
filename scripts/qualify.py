@@ -53,6 +53,28 @@ def memphis(rows):
         results=list(pool.map(enrich,rows))
     return {i:r for i,r,_ in results if r},sum(f for _,_,f in results)
 
+DIRECTIONS = dict(NORTH='N', SOUTH='S', EAST='E', WEST='W',
+                  NORTHEAST='NE', NORTHWEST='NW', SOUTHEAST='SE', SOUTHWEST='SW')
+SUFFIXES = dict(AVENUE='AVE', AV='AVE', STREET='ST', ROAD='RD', DRIVE='DR',
+                BOULEVARD='BLVD', COURT='CT', PLACE='PL', LANE='LN', TERRACE='TER',
+                CIRCLE='CIR', PARKWAY='PKWY', HIGHWAY='HWY')
+
+def street_key(address):
+    civic = clean(address).split(',')[0].upper().replace('.', '').split()
+    if len(civic) < 2 or not re.fullmatch(r'\d+[A-Z]?', civic[0]):
+        return None
+    road = civic[1:]
+    road[0] = DIRECTIONS.get(road[0], road[0])
+    road[-1] = DIRECTIONS.get(road[-1], road[-1])
+    suffix = -2 if len(road) > 1 and road[-1] in DIRECTIONS.values() else -1
+    road[suffix] = SUFFIXES.get(road[suffix], road[suffix])
+    return tuple(road)
+
+def select_sales(candidates):
+    ranked = sorted(candidates, key=lambda x: (not x[0], x[1], x[2]))
+    same_count = sum(same for same, *_ in ranked)
+    return ranked[:min(5, same_count) if same_count >= 3 else 5]
+
 def evidence_cleveland(rows):
     fields='parcelpin,par_addr_all,parcel_zip,Latitude,Longitude,total_res_liv_area,residentialYearBuilt,last_transfer_date,last_sales_amount,myPlaceLink'
     house="res_bldg_count=1 AND tax_luc_description LIKE '1-FAMILY%'"
@@ -66,7 +88,7 @@ def evidence_cleveland(rows):
     zips=defaultdict(list)
     for r in sales:
         if usable(r) and r['myPlaceLink'] and r['grantor'] and r['grantee'] and r['grantor']!=r['grantee'] and repetitions[transfer(r)]==1:
-            zips[clean(r['parcel_zip'])[:5]].append(r)
+            zips[clean(r['parcel_zip'])[:5]].append((r,street_key(r['par_addr_all'])))
     evidence={};used={};ids={r['id'] for r in rows}
     for s in subjects:
         key='cle-'+str(s['parcelpin'])
@@ -76,15 +98,17 @@ def evidence_cleveland(rows):
             info['lastSale']={'amount':s['last_sales_amount'],'date':date_ms(s['last_transfer_date'])}
         if usable(s):
             candidates=[];area=s['total_res_liv_area']
-            for r in zips[clean(s['parcel_zip'])[:5]]:
+            subject_street=street_key(s['par_addr_all'])
+            for r,street in zips[clean(s['parcel_zip'])[:5]]:
                 dist=math.hypot((s['Latitude']-r['Latitude'])*69,(s['Longitude']-r['Longitude'])*69*math.cos(math.radians(s['Latitude'])))
                 if r['parcelpin']==s['parcelpin'] or dist>.75 or abs(r['residentialYearBuilt']-s['residentialYearBuilt'])>25 or abs(r['total_res_liv_area']/area-1)>.20:continue
-                candidates.append((dist+abs(r['total_res_liv_area']/area-1),str(r['parcelpin']),dist,r))
-            top=sorted(candidates,key=lambda x:(x[0],x[1]))[:5]
+                same=bool(subject_street and street==subject_street)
+                candidates.append((same,dist+abs(r['total_res_liv_area']/area-1),str(r['parcelpin']),dist,r))
+            top=select_sales(candidates)
             if top:
                 comps=[];rates=[]
-                for _,pid,dist,r in top:
-                    comps.append([pid,round(dist,2)]);rates.append(r['last_sales_amount']/r['total_res_liv_area'])
+                for same,_,pid,dist,r in top:
+                    comps.append([pid,round(dist,2),same]);rates.append(r['last_sales_amount']/r['total_res_liv_area'])
                     used[pid]=dict(address=clean(r['par_addr_all']),date=date_ms(r['last_transfer_date']),price=r['last_sales_amount'],area=r['total_res_liv_area'],year=r['residentialYearBuilt'],url=r['myPlaceLink'])
                 info.update(comps=comps,year=s['residentialYearBuilt'],area=area)
                 if len(top)>=3:info['estimate']=round(median(rates)*area/100)*100

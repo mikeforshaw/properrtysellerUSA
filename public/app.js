@@ -104,6 +104,9 @@ function reviewedNumbers(n){return n.price>0&&n.value>0&&n.valueBasis!=='screen'
 function draftFor(p){
  const n={...review(p)},e=parcelEvidence(p);
  if(!(n.price>0)&&currentAsk(e.catalog)){n.price=e.catalog.ask;n.priceBasis='asking';n.priceEvidence=e.catalog.url;n.priceDate=e.catalog.checked;}
+ if(n.valueBasis==='screen'&&n.valueEvidence){
+  delete n.value;delete n.valueEvidence;delete n.valueDate;
+ }
  if(!(n.value>0)&&draftValue(e)){n.value=e.sales.estimate;n.valueBasis='screen';n.valueEvidence=p.url;n.valueDate=e.oh.checked;}
  return n;
 }
@@ -128,12 +131,18 @@ function renderQualification(p){
  if(ask&&assess>0)lines.push('<p class="small">Asking price is '+(100*c.ask/assess).toFixed(1)+'% of the tax-roll value.</p>');
  if(t?.lastSale)lines.push('<p>Last recorded transfer <b>'+money(t.lastSale.amount)+'</b> · '+esc(t.lastSale.date)+' · '+link(p.url,'Transfer record')+'</p>');
  if(t?.comps?.length){
-  lines.push('<h4>Comparable-sale screen</h4><p>'+ (t.estimate?'Indicative value <b>'+money(t.estimate)+'</b>':'Fewer than three candidate sales. A value estimate is unavailable.')+' · '+t.comps.length+' candidate sales · '+esc(oh.checked)+'</p>');
-  lines.push('<p class="small">Same ZIP, within 0.75 miles, ±20% living area and ±25 years of age. Sales in the past year. The median sale price per square foot is applied to '+esc(t.area.toLocaleString())+' ft². Check condition, renovations and whether each transfer was an ordinary market sale.</p>');
-  lines.push('<details><summary>Inspect sale evidence ('+t.comps.length+')</summary>'+t.comps.map(([id,miles])=>{
-   const s=oh.sales?.[id];return s?'<p>'+link(s.url,s.address)+'<br>'+money(s.price)+' · '+esc(s.date)+' · '+esc(s.area.toLocaleString())+' ft² · '+esc(miles)+' mi</p>':'';
+  const classified=t.comps.every(comp=>typeof comp[2]==='boolean');
+  const same=t.comps.filter(comp=>comp[2]).length;
+  const mix=classified?same+' on the same street · '+(t.comps.length-same)+' on nearby streets':t.comps.length+' nearby sales';
+  lines.push('<h4>Local closed sales</h4><p>'+ (t.estimate?'Sales-based guide value <b>'+money(t.estimate)+'</b>':'Fewer than three qualifying sales. No guide value yet.')+'<br>'+esc(mix)+' · checked '+esc(oh.checked)+'</p>');
+  lines.push('<p class="small">Single-family homes sold in the past year, within 0.75 miles and the same ZIP, within 20% of the living area and 25 years of the build date. Three qualifying same-street sales take priority over surrounding streets. The guide uses the median sale price per ft² × the subject’s '+esc(t.area.toLocaleString())+' ft². Check condition, renovations and sale terms before relying on it.</p>');
+  lines.push('<details><summary>Inspect sale evidence ('+t.comps.length+')</summary>'+t.comps.map(([id,miles,sameStreet])=>{
+   const s=oh.sales?.[id];return s?'<p>'+link(s.url,s.address)+'<br>'+ (classified?(sameStreet?'Same street':'Nearby street')+' · ':'')+esc(miles)+' mi · sold '+esc(s.date)+' for '+money(s.price)+'<br>'+esc(s.area.toLocaleString())+' ft² · built '+esc(s.year)+' · '+money(s.price/s.area)+'/ft²</p>':'';
   }).join('')+'</details>');
- }else if(!assess)lines.push('<p class="small">An independent as-is valuation or suitable closed sales are still needed.</p>');
+ }else{
+  lines.push('<p class="small">No comparable sales are attached to this parcel. A sales-based guide value is unavailable.</p>');
+  if(p.source==='landbank')lines.push('<p>'+link('https://www.assessor.shelbycountytn.gov/gis','Check qualified sales on the Shelby County assessor map')+'</p>');
+ }
  const brief=matches(p).find(b=>b.kind==='Published brief'&&b.max>0);
  if(brief)lines.push('<p>Published buyer ceiling <b>'+money(brief.max)+'</b> · '+link(brief.url,'Buyer criteria')+'. Confirm budget for this property separately.</p>');
  return '<section class="evidence-board"><h3>Address qualification</h3><div class="small">Matched record '+esc(p.id)+' · '+link(p.url,'Original source')+'</div>'+lines.join('')+'</section>';

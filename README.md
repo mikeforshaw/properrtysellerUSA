@@ -1,6 +1,6 @@
 # PropertySeller USA
 
-[Open the daily property list](Daily-search.md) · [Download the interactive dashboard](https://github.com/mikeforshaw/properrtysellerUSA/raw/refs/heads/main/PropertySeller-USA.html) · [Scan history](../../actions/workflows/scan.yml)
+[Open the live dashboard](https://mikeforshaw.github.io/properrtysellerUSA/) · [Open the daily property list](Daily-search.md) · [Download the interactive dashboard](https://github.com/mikeforshaw/properrtysellerUSA/raw/refs/heads/main/PropertySeller-USA.html) · [Scan history](../../actions/workflows/scan.yml)
 
 Open the downloaded HTML in a browser to search, rank, shortlist and export records. Each download contains the latest committed scan. The hosted version reads the latest deployed snapshot. Your reviews and shortlist stay in your browser on the device and origin where you entered them. Clearing site data removes them.
 
@@ -20,7 +20,7 @@ Investor offers require a signed assignment right still within its term, title/p
 
 The GitHub workflow runs on the default branch at 11:17 UTC each day and on manual dispatch. The first code push also triggers it. Each source publishes its own health, last successful retrieval and edition date if available. A failed source retains its previous snapshot and is marked for review. Passed notice dates drop out. With a successful complete read, disappeared records are removed from the current list. Git history retains earlier snapshots.
 
-Use Actions → Daily property search → Run workflow for an on-demand scan. GitHub can delay scheduled jobs. On Netlify import this repository using main and publish directory public. For GitHub Pages select Settings → Pages → Source → GitHub Actions, then run the daily workflow. The daily Markdown list and standalone download work directly from the repository.
+Use Actions → Daily property search → Run workflow for an on-demand scan. GitHub can delay scheduled jobs. On Netlify import this repository using main and publish directory public. The live GitHub Pages site uses the gh-pages branch to open the latest dashboard from main whenever you visit. The daily Markdown list and standalone download work directly from the repository.
 
 ### Local development
 

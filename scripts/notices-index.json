@@ -1,0 +1,42 @@
+[
+  {
+    "id": "trustee-22-19677-FC03",
+    "address": "2682 Van Leer Dr",
+    "city": "Memphis",
+    "state": "TN",
+    "zip": "38133",
+    "route": "Trustee notice",
+    "auction": "2026-12-10",
+    "url": "https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage"
+  },
+  {
+    "id": "trustee-26-19794-FC01",
+    "address": "119 Dove Avenue",
+    "city": "Memphis",
+    "state": "TN",
+    "zip": "38106",
+    "route": "Trustee notice",
+    "auction": "2026-12-17",
+    "url": "https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage"
+  },
+  {
+    "id": "trustee-26-07079-FC01",
+    "address": "761 Woodland Levee Way",
+    "city": "Cordova",
+    "state": "TN",
+    "zip": "38018",
+    "route": "Trustee notice",
+    "auction": "2026-12-18",
+    "url": "https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage"
+  },
+  {
+    "id": "trustee-26-29911-FC01",
+    "address": "1584 Eastmoreland Ave Apt 3",
+    "city": "Memphis",
+    "state": "TN",
+    "zip": "38104",
+    "route": "Trustee notice",
+    "auction": "2026-12-18",
+    "url": "https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage"
+  }
+]

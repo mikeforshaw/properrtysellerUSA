@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153a32"><title>PropertySeller USA | Acquisition desk</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">⌂</span> PropertySeller <b>USA</b></div><div class="edition" id="stamp">Loading research…</div></header>
+<main><div class="intro"><div><div class="eyebrow">Acquisition desk</div><h1>Property opportunities</h1><p>Find properties to investigate and buyers active in the same market.</p></div><button id="export" class="primary">Export results ↓</button></div>
+<section class="stats" aria-label="Portfolio overview" id="stats"></section>
+<nav aria-label="Workspace"><button data-tab="leads" aria-pressed="true">Opportunities</button><button data-tab="buyers">Investors</button><button data-tab="saved">Shortlist</button><button data-tab="ready">Investor offers</button><button data-tab="sources">Sources &amp; markets</button></nav>
+<section id="filters"><label>Search<input id="search" type="search" placeholder="Address, ZIP or buyer"></label><label>Market<select id="market"></select></label><label id="routelabel">Opportunity type<select id="route"></select></label><label id="targetlabel"><input type="checkbox" id="target"> At or below 10% of value</label></section>
+<p id="info" role="status"></p><section id="results" aria-label="Results"></section><button id="more" hidden>Show more</button></main>
+<dialog id="detail"><div class="dhead"><div class="eyebrow">Property record</div><button id="close" aria-label="Close property record">Close ×</button></div><div id="body"></div></dialog>
+<script src="app.js"></script></body></html>

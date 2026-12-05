@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153a32"><title>PropertySeller USA | Acquisition desk</title><style>html,body,iframe{width:100%;height:100%;margin:0;border:0}body{font:16px system-ui;color:#153a32;background:#f5f6ef}p{padding:1rem}a{color:inherit}iframe{display:block}</style></head>
+<body><p id="status">Opening the latest acquisition desk… <a href="https://github.com/mikeforshaw/properrtysellerUSA/blob/main/Daily-search.md">Open the daily list on GitHub</a></p><script>
+(async function(){try{
+const response=await fetch('https://raw.githubusercontent.com/mikeforshaw/properrtysellerUSA/main/PropertySeller-USA.html',{cache:'no-cache'});
+if(!response.ok)throw Error('Dashboard unavailable');
+const html=await response.text();
+if(!html.includes('id="embedded"'))throw Error('Dashboard incomplete');
+const frame=document.createElement('iframe');frame.title='PropertySeller USA dashboard';frame.srcdoc=html;document.body.replaceChildren(frame);
+}catch{document.getElementById('status').firstChild.textContent='The dashboard could not load. ';}})();
+</script></body></html>

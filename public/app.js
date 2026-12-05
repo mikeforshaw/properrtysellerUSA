@@ -23,7 +23,7 @@ function targetFigures(price,value){
 }
 const targetMoney=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 function targetControl(){
- return '<label class="target-edit">Target % of as-is value <input data-target-percent type="number" inputmode="decimal" min="0.01" max="100" step="0.01" required value="'+targetPercent+'"></label>';
+ return '<label class="target-edit">Target % of reference value <input data-target-percent type="number" inputmode="decimal" min="0.01" max="100" step="0.01" required value="'+targetPercent+'"></label>';
 }
 function updateTarget(input){
  const n=input.valueAsNumber;
@@ -32,7 +32,9 @@ function updateTarget(input){
  try{localStorage.setItem(targetKey,String(n));}catch{}
  document.querySelectorAll('[data-target-percent]').forEach(other=>{if(other!==input)other.value=n;});
  if(view==='overview'){
-  byId('match-count').textContent=propertyCandidates().filter(atTarget).length.toLocaleString();
+  const summary=targetSummary(propertyCandidates());
+  byId('match-count').textContent=summary.count.toLocaleString();
+  byId('match-basis').textContent=summary.detail;
   byId('match-pct').textContent=n+'%';
  }else render();
  if(byId('detail').open){
@@ -171,13 +173,39 @@ const routeHelp = [
  ['HUD REO','HUD-owned homes to check for availability.'],
  ['Foreclosure flag','A parcel record that needs a court docket check.']
 ];
-function atTarget(p) {
- const n=review(p);
+function comparisonFor(p){
+ const e=parcelEvidence(p),c=e.catalog,n=draftFor(p);
+ if(c&&!c.available&&!review(p).rights)return null;
  if(n.priceBasis==='asking'&&n.priceEvidence){
-  const c=parcelEvidence(p).catalog;
-  if(!currentAsk(c)||c.ask!==n.price)return false;
+  if(!currentAsk(c))return null;
+  n.price=c.ask;
  }
- return reviewedNumbers(n) && targetFigures(n.price,n.value).gap>=0;
+ if(!(n.price>0))return null;
+ if(n.value>0&&n.valueBasis!=='screen')return {price:n.price,value:n.value,basis:'Reviewed as-is'};
+ const comp=draftValue(e);
+ if(comp)return {price:n.price,value:comp,basis:'Comparable-sale estimate'};
+ const tax=c?.assessment||p.assessment;
+ if(tax>0)return {price:n.price,value:tax,basis:'Tax-roll reference',year:c?.year};
+ return null;
+}
+function atTarget(p){
+ const pair=comparisonFor(p);
+ return Boolean(pair&&targetFigures(pair.price,pair.value).gap>=0);
+}
+function targetSummary(active){
+ let covered=0,lowest=Infinity;
+ const byBasis={'Reviewed as-is':0,'Comparable-sale estimate':0,'Tax-roll reference':0};
+ for(const p of active){
+  const pair=comparisonFor(p);
+  if(!pair)continue;
+  covered++;
+  lowest=Math.min(lowest,Math.ceil(Math.round(pair.price*100)*10000/Math.round(pair.value*100))/100);
+  if(targetFigures(pair.price,pair.value).gap>=0)byBasis[pair.basis]++;
+ }
+ const count=Object.values(byBasis).reduce((a,b)=>a+b,0);
+ const breakdown=Object.entries(byBasis).filter(([,n])=>n).map(([basis,n])=>n.toLocaleString()+' '+basis.toLowerCase()).join(' · ');
+ const detail=count?breakdown:covered?'Lowest qualifying target in this scan: '+lowest+'%.':'No available record has both a usable price and valuation.';
+ return {count,covered,detail};
 }
 function stat(n,label,detail,tab){
  return '<button class="stat" data-go="'+tab+'"><span>'+esc(label)+'</span><strong>'+n.toLocaleString()+'</strong><small>'+esc(detail)+'</small></button>';
@@ -211,12 +239,11 @@ function renderOverview(active){
   return '<button class="notice" data-property="'+esc(p.id)+'"><time datetime="'+esc(p.auction)+'"><small>'+date.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})+'</small><b>'+date.getUTCDate()+'</b></time><span><strong>'+esc(p.address)+'</strong><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></span><span class="arr" aria-hidden="true">→</span></button>';
  }).join('');
  const signals=routeHelp.map(([route,meaning])=>'<button class="signal" data-go="leads" data-route="'+esc(route)+'"><i aria-hidden="true"></i><span><strong>'+esc(route)+'</strong><small>'+esc(meaning)+'</small></span><span class="count">'+active.filter(p=>p.route===route).length.toLocaleString()+'</span></button>').join('');
- const matchesTarget=active.filter(atTarget).length;
- const priced=active.filter(p=>reviewedNumbers(review(p))).length;
+ const summary=targetSummary(active);
  byId('results').innerHTML='<div class="overview-grid"><section class="sheet"><div class="sheethead"><h2>Records by market</h2><p>Select a market to see its property records.</p></div>'+(marketsHtml||'<p>No active records in this scan.</p>')+'<button class="sheetfooter" data-go="sources">See all monitored markets →</button></section>'+
  '<section class="sheet"><div class="sheethead"><h2>Upcoming trustee sales</h2><p>Advertised dates. Confirm the schedule with the trustee.</p></div>'+(calendar||'<p>No future sale dates in this scan.</p>')+'<button class="sheetfooter" data-go="leads" data-route="Trustee notice">View trustee notices →</button></section>'+
  '<section class="sheet"><div class="sheethead"><h2>What triggered each lead</h2><p>Each record links to the evidence behind it.</p></div>'+signals+'</section>'+
- '<section class="sheet focus"><h2>Your price target</h2>'+targetControl()+'<strong class="ratio" id="match-count">'+matchesTarget.toLocaleString()+'</strong><p>properties at or below <span id="match-pct">'+targetPercent+'%</span> of their entered as-is value</p><h3>Valuation coverage</h3><p>'+priced.toLocaleString()+' of '+active.length.toLocaleString()+' records have both a seller price and an as-is value entered on this device.</p><button class="primary" data-go="leads" data-target="true">View target matches →</button> <button class="sheetfooter" data-go="qualify">Qualify an address →</button></section></div>';
+ '<section class="sheet focus"><h2>Your price target</h2>'+targetControl()+'<strong class="ratio" id="match-count">'+summary.count.toLocaleString()+'</strong><p>properties at or below <span id="match-pct">'+targetPercent+'%</span> of the reference value</p><p id="match-basis">'+esc(summary.detail)+'</p><h3>Screening coverage</h3><p>'+summary.covered.toLocaleString()+' of '+active.length.toLocaleString()+' records have a usable price and valuation. Tax-roll and comparable-sale matches need an as-is review.</p><button class="primary" data-go="leads" data-target="true">View target matches →</button> <button class="sheetfooter" data-go="qualify">Qualify an address →</button></section></div>';
 }
 
 function propertyCandidates(){return leads.filter(p=>!p.auction||p.auction>=day());}
@@ -258,13 +285,16 @@ function render(){
  if(!isBuyer){rows.forEach(p=>scores.set(p.id,score(p)));rows.sort((a,b)=>scores.get(b.id)-scores.get(a.id)||a.address.localeCompare(b.address));}
  visible=rows;byId('more').hidden=rows.length<=limit;byId('export').disabled=!rows.length;
  const description={buyers:'Published criteria and observed acquisitions. Confirm current interest and funding.',ready:'Locally reviewed contracts with a current assignment right and a buyer budget covering the entered costs.',saved:'Your shortlist on this device.',leads:'Ranked by research relevance. Open a record for the score breakdown and next check.'};
- byId('info').textContent=rows.length.toLocaleString()+' results · '+description[view];
+ byId('info').textContent=rows.length.toLocaleString()+' results · '+(!isBuyer&&byId('target').checked?'Matches use the price and valuation basis shown for each property.':description[view]);
  if(!rows.length){byId('results').innerHTML='<div class="empty">'+({saved:'Open a property and choose “Save to shortlist”.',ready:'No reviewed contracts match. Open a property to record its price, value, buyer budget and verified contract rights.'}[view]||'No records meet these filters. Try another market or review the source coverage.')+'</div>';return;}
  if(isBuyer){byId('results').innerHTML='<div class="cards">'+rows.slice(0,limit).map(b=>'<article class="card"><small>'+esc(b.kind)+'</small><h3>'+esc(b.name)+'</h3><p>'+esc(b.city+', '+b.state)+'</p><p>'+esc(b.note||((b.count||0)+' parcels acquired across '+b.dates+' dates. Median recorded price '+money(b.median)+'. Latest acquisition '+b.latest+'.'))+'</p>'+link(b.url,'Buyer evidence')+'</article>').join('')+'</div>';return;}
  byId('results').innerHTML='<table><thead><tr><th>Property</th><th>Evidence</th><th>Price / value</th><th>Priority</th></tr></thead><tbody>'+rows.slice(0,limit).map(p=>{
- const n=draftFor(p),c=parcelEvidence(p).catalog,t=targetFigures(n.price,n.value);
- const targetHint=t.ceiling!==null?'Target ceiling '+targetMoney(t.ceiling)+(n.valueBasis==='screen'?' · preliminary':''):t.required!==null?'Needs as-is value of '+targetMoney(t.required):'';
- return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+(n.value>0&&n.price>0?(100*n.price/n.value).toFixed(1)+'%'+(n.valueBasis==='screen'?' (screen)':''):(currentAsk(c)?'Ask '+money(c.ask):c&&!c.available?esc(c.status):'Unverified'))+(targetHint?'<small>'+esc(targetHint)+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
+ const n=draftFor(p),c=parcelEvidence(p).catalog,pair=comparisonFor(p);
+ const t=targetFigures(pair?.price??n.price,pair?.value??n.value);
+ const display=pair?targetMoney(pair.price)+' / '+targetMoney(pair.value):(c&&!c.available?esc(c.status):n.price>0?'Price '+targetMoney(n.price):'Price unavailable');
+ const basis=pair?'<small>'+esc(pair.basis)+(pair.year?' ('+esc(pair.year)+')':'')+' · '+(100*pair.price/pair.value).toFixed(2)+'%</small>':'';
+ const hint=t.ceiling!==null?'Target ceiling '+targetMoney(t.ceiling):t.required!==null?'Needs as-is value of '+targetMoney(t.required):'';
+ return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+display+basis+(hint?'<small>'+esc(hint)+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
 }
 function renderSources(){
  byId('more').hidden=true;byId('info').textContent='Last scan '+short(data.checked)+'. The publisher’s edition can predate retrieval.';
@@ -291,7 +321,7 @@ function openRecord(p){
    lines.push(gap===0?'Price is exactly at target.':targetMoney(Math.abs(gap))+(gap<0?' above':' below')+' the target ceiling.');
   }
   const taxValue=parcelEvidence(p).catalog?.assessment||p.assessment;
-  if(ceiling===null&&taxValue>0)lines.push('Tax-roll reference only: '+targetPercent+'% of '+money(taxValue)+' is '+targetMoney(targetFigures(null,taxValue).ceiling)+'. Enter a supported as-is value to test a match.');
+  if(ceiling===null&&taxValue>0)lines.push('Tax-roll reference only: '+targetPercent+'% of '+money(taxValue)+' is '+targetMoney(targetFigures(null,taxValue).ceiling)+'. Use an independently supported as-is value to review this screening result.');
   const room=amount('limit')-price-amount('fee')-amount('costs');
   if(Number.isFinite(room))lines.push('Remaining purchase budget '+targetMoney(room)+'.');
   byId('calc').textContent=lines.join(' ');
@@ -311,7 +341,7 @@ function openRecord(p){
 function exportCsv(){
  let header,values;
  if(view==='buyers'){header=['Name','Market','Evidence type','Last recorded purchase','Source'];values=visible.map(b=>[b.name,market(b),b.kind,b.latest,b.url]);}
- else{header=['Address','City','State','ZIP','Evidence','Priority','Seller / contract price','Price basis','As-is value / estimate','Value basis','Assignment fee','Buyer closing costs','Buyer budget','Target percent','Target price ceiling','Minimum as-is value needed','Room below ceiling','Assignment review','Source'];values=visible.map(p=>{const n=draftFor(p);const t=targetFigures(n.price,n.value);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.priceBasis,n.value,n.valueBasis,n.fee,n.costs,n.limit,targetPercent,t.ceiling,t.required,t.gap,ready(p)?'Reviewed':'Research only',p.url];});}
+ else{header=['Address','City','State','ZIP','Evidence','Priority','Seller / contract price','Price basis','As-is value / estimate','Value basis','Assignment fee','Buyer closing costs','Buyer budget','Target percent','Screen price','Screen reference value','Screen valuation basis','Target price ceiling','Minimum as-is value needed','Room below ceiling','Assignment review','Source'];values=visible.map(p=>{const n=draftFor(p),pair=comparisonFor(p);const t=targetFigures(pair?.price??n.price,pair?.value??n.value);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.priceBasis,n.value,n.valueBasis,n.fee,n.costs,n.limit,targetPercent,pair?.price,pair?.value,pair?.basis,t.ceiling,t.required,t.gap,ready(p)?'Reviewed':'Research only',p.url];});}
  const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
  const url=URL.createObjectURL(new Blob(['\ufeff'+[header,...values].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='propertyseller-'+view+'-'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

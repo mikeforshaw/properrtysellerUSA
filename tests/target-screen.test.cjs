@@ -1,0 +1,22 @@
+const {readFileSync}=require('node:fs');
+const {runInNewContext}=require('node:vm');
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const app=readFileSync(require('node:path').join(__dirname,'../public/app.js'),'utf8').replace(/start\(\);\s*$/,'');
+test('a fresh browser screens active asking prices, labels the fallback and respects the inclusive threshold',()=>{
+ const p={id:'sample'}, checked=new Date().toISOString().slice(0,10);
+ const catalogue={ask:15000,assessment:30000,available:true,checked,url:'https://example.test/seller'};
+ const ctx={p,catalogue,checked};
+ const run=code=>runInNewContext(code,ctx);
+ run(app+'\ndata={qualification:{catalog:{sample:catalogue},oh:{checked,rows:{}}}};');
+ run('targetPercent=10');assert.equal(run('atTarget(p)'),false);
+ run('targetPercent=50');assert.equal(run('atTarget(p)'),true);
+ assert.equal(run('comparisonFor(p).basis'),'Tax-roll reference');
+ run('targetPercent=100');assert.equal(run('targetSummary([p]).count'),1);
+ assert.ok(!run('ready(p)'));
+ run('catalogue.available=false');assert.equal(run('atTarget(p)'),false);
+ run("catalogue.available=true; catalogue.checked='2000-01-01'");assert.equal(run('atTarget(p)'),false);
+ run('catalogue.checked=checked;data.qualification.oh.rows.sample={estimate:10000}');assert.equal(run('atTarget(p)'),false);
+ run("notes.sample={value:20000,valueBasis:'reviewed'}");assert.equal(run('comparisonFor(p).basis'),'Reviewed as-is');assert.equal(run('atTarget(p)'),true);
+ run('delete catalogue.ask');assert.equal(run('atTarget(p)'),false);
+});

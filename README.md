@@ -14,13 +14,13 @@ The live site uses GitHub Pages. To deploy the same dashboard on Vercel, import 
 
 ### Adjustable purchase target
 
-Set the percentage of as-is value on Overview, in Opportunities or inside a deal review. The default is 10%. The dashboard remembers the last valid setting in the current browser. Target matches use reviewed values. Deal review and property CSVs calculate the maximum target price from the value and the minimum required value from the price. Preliminary and tax-roll figures retain their evidence labels.
+Set the percentage of as-is value on Overview, in Opportunities or inside a deal review. The default is 10%. The dashboard remembers the last valid setting in the current browser. Target screening works from the daily scan before you save any reviews. It uses an available seller price or entered terms and prioritizes reviewed as-is values, then fresh comparable-sale estimates, then tax-roll references. Each match shows its valuation basis. Deal review and property CSVs calculate the maximum target price from the value and the minimum required value from the price. Preliminary and tax-roll figures retain their evidence labels.
 
 ### Coverage
 
 The Shelby pilot monitors one trustee's Tennessee notices and the county land-bank layer for single-family classifications inside Memphis. Cleveland uses the city's public parcel analytics layer for flagged single-family parcels and recent corporate acquisitions. The HUD scan covers Memphis, Birmingham, Dallas, Fort Worth, Cleveland, Toledo, Columbus, Indianapolis and the Missouri sides of St. Louis and Kansas City. Geographic filters include markets with matching inventory. The Sources & markets tab also lists monitored cities with zero current results.
 
-A foreclosure flag or auction notice is a research lead. Check the underlying proceeding, seller, title and timing. Land-bank and HUD records need confirmation with the seller. For Shelby parcels, address qualification independently checks the seller catalogue for a current asking price. A HUD inventory record alone supplies no verified asking price. Record seller terms and an independently supported as-is value in Deal review before using the target filter. A tax assessment, opening bid or historical transaction alone cannot qualify a record. The app searches public primary sources independently of Tranchi.
+A foreclosure flag or auction notice is a research lead. Check the underlying proceeding, seller, title and timing. Land-bank and HUD records need confirmation with the seller. For Shelby parcels, address qualification independently checks the seller catalogue for a current asking price. A HUD inventory record alone supplies no verified asking price. Use Deal review to replace a preliminary target comparison with seller terms and an independently supported as-is value. A tax assessment, opening bid or historical transaction alone cannot qualify a record. The app searches public primary sources independently of Tranchi.
 
 ### Priority and buyer evidence
 

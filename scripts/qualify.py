@@ -59,7 +59,7 @@ def evidence_cleveland(rows):
     start=(utcnow().date()-timedelta(days=365)).isoformat()
     end=(utcnow().date()+timedelta(days=1)).isoformat()
     subjects,_=records(CLE,house+' AND foreclosure_flag=1',fields)
-    sales,edition=records(CLE,house+f" AND last_transfer_date>=DATE '{start}' AND last_transfer_date<DATE '{end}' AND last_sales_amount>=10000 AND foreclosure_flag=0",fields+',grantor,grantee')
+    sales,edition=records(CLE,house+f" AND last_transfer_date>=DATE '{start}' AND last_transfer_date<DATE '{end}' AND last_sales_amount>=10000 AND (foreclosure_flag=0 OR foreclosure_flag IS NULL)",fields+',grantor,grantee')
     def transfer(r):return tuple(r.get(k) for k in ('grantor','grantee','last_transfer_date','last_sales_amount'))
     repetitions=Counter(transfer(r) for r in sales)
     def usable(r):return all(positive(r.get(k)) for k in ('total_res_liv_area','residentialYearBuilt','Latitude')) and isinstance(r.get('Longitude'),(float,int)) and r['Longitude']<0

@@ -3,24 +3,6 @@ const {runInNewContext}=require('node:vm');
 const assert=require('node:assert/strict');
 const test=require('node:test');
 const app=readFileSync(require('node:path').join(__dirname,'../public/app.js'),'utf8').replace(/start\(\);\s*$/,'');
-test('a fresh browser screens active asking prices, labels the fallback and respects the inclusive threshold',()=>{
- const p={id:'sample'}, checked=new Date().toISOString().slice(0,10);
- const catalogue={ask:15000,assessment:30000,available:true,checked,url:'https://example.test/seller'};
- const ctx={p,catalogue,checked};
- const run=code=>runInNewContext(code,ctx);
- run(app+'\ndata={qualification:{catalog:{sample:catalogue},oh:{checked,rows:{}}}};');
- run('targetPercent=10');assert.equal(run('atTarget(p)'),false);
- run('targetPercent=50');assert.equal(run('atTarget(p)'),true);
- assert.equal(run('comparisonFor(p).basis'),'Tax-roll reference');
- run('targetPercent=100');assert.equal(run('targetSummary([p]).count'),1);
- assert.ok(!run('ready(p)'));
- run('catalogue.available=false');assert.equal(run('atTarget(p)'),false);
- run("catalogue.available=true; catalogue.checked='2000-01-01'");assert.equal(run('atTarget(p)'),false);
- run('catalogue.checked=checked;data.qualification.oh.rows.sample={estimate:10000}');assert.equal(run('atTarget(p)'),false);
- run("notes.sample={value:20000,valueBasis:'reviewed'}");assert.equal(run('comparisonFor(p).basis'),'Reviewed as-is');assert.equal(run('atTarget(p)'),true);
- run('delete catalogue.ask');assert.equal(run('atTarget(p)'),false);
-});
-
 test('investor offers require a signed price, reviewed value and a positive fee within budget',()=>{
  const run=code=>runInNewContext(code,ctx);
  const p={id:'example'},ctx={p};
@@ -32,17 +14,27 @@ test('investor offers require a signed price, reviewed value and a positive fee 
  run("notes.example.fee=100;notes.example.valueBasis='screen'");assert.ok(!run('ready(p)'));
 });
 
-test('editing the opportunities target applies the filter and synchronizes the review control',()=>{
- const checkbox={checked:false}, reviewInput={},renders=[];
- const stored=new Map(),ctx={document:{
-  getElementById:id=>id==='target'?checkbox:{open:false},
-  querySelectorAll:()=>[reviewInput]
- },localStorage:{setItem:(k,v)=>stored.set(k,v)},renders};
- const run=code=>runInNewContext(code,ctx);
- run(app+"\nview='leads';render=()=>renders.push(targetPercent);");
- run("updateTarget({valueAsNumber:25,closest:()=>true})");
- assert.equal(checkbox.checked,true);assert.equal(reviewInput.value,25);
- assert.deepEqual(renders,[25]);assert.equal(stored.get('propertyseller-target-percent-v1'),'25');
- run("updateTarget({valueAsNumber:101,closest:()=>true})");
- assert.deepEqual(renders,[25]);
+const briefs=JSON.parse(readFileSync(require('node:path').join(__dirname,'../scripts/buyer-briefs.json'),'utf8'));
+function screen(p,n,extra={}){
+ const ctx={p,n,briefs,extra};
+ return runInNewContext(app+'\ndata={briefs,qualification:extra};buyerScreen(p,n)',ctx);
+}
+test('property budget and published investor formula produce different fee ceilings',()=>{
+ const p={id:'demo',source:'cleveland',city:'Cleveland',state:'OH',zip:'44120'};
+ assert.equal(screen(p,{limit:70000,costs:0,price:50000}).spread,20000);
+ assert.equal(screen(p,{limit:70000,costs:2000,price:50000}).spread,18000);
+ assert.equal(screen(p,{limit:70000,price:50000}).spread,undefined);
+ assert.equal(screen(p,{arv:135000,repairs:65000,price:27000}).spread,13300);
+ assert.equal(screen(p,{arv:135000,repairs:65000,price:29500}).spread,10800);
+ assert.equal(screen(p,{arv:135000,price:27000}).rank,1);
+ assert.equal(screen(p,{value:135000,repairs:65000,price:27000}).spread,undefined);
+ assert.equal(screen({...p,zip:'00000'},{arv:135000,repairs:0,price:27000}).rank,0);
+});
+test('rental brief enforces the actual criteria and never treats its cap as a bid',()=>{
+ const p={id:'x',city:'Memphis',state:'TN',zip:'38114'},q={catalog:{x:{available:true,use:'HOUSE'}}};
+ const n={price:50000,arv:190000,beds:3,rent:1500};
+ assert.equal(screen(p,n,q).rank,2);assert.equal(screen(p,n,q).spread,undefined);
+ assert.equal(screen(p,{price:50000},q).rank,1);
+ for(const change of [{price:100000},{arv:160000},{rent:1100},{beds:2}])assert.equal(screen(p,{...n,...change},q).rank,0);
+ q.catalog.x.use='VCNT LOT';assert.equal(screen(p,n,q).rank,0);
 });

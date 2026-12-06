@@ -10,6 +10,7 @@ import re
 import sys
 import time
 from lxml import html
+from marketplace import INDEX, listings
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/data/snapshot.json"
@@ -142,6 +143,7 @@ def notices():
         url=parse.urljoin(url,links[0])
     raise ValueError("Incomplete trustee pagination")
 SOURCES={
+    'wholesale':('Cleveland wholesale listings',INDEX,lambda:listings(read,UA)),
     'trustee':('Shelby County trustee notices',NOTICE,notices),
     'landbank':('Shelby County Land Bank',BANK,landbank),
     'cleveland':('Cleveland foreclosure flags',CLE,flagged),

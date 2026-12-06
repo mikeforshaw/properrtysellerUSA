@@ -12,9 +12,11 @@ For Cleveland single-family properties the screen selects up to five closed-sale
 
 The live site uses GitHub Pages. To deploy the same dashboard on Vercel, import this existing repository with its root directory as the project root. The included vercel.json publishes public. On a vercel.app domain the dashboard checks the daily GitHub snapshot first and falls back to the deployed snapshot.
 
-### Adjustable purchase target
+### Matching investor purchase criteria
 
-Set the percentage of as-is value on Overview, in Opportunities or inside a deal review. The default is 10%. The dashboard remembers the last valid setting in the current browser. Target screening works from the daily scan before you save any reviews. It uses an available seller price or entered terms and prioritizes reviewed as-is values, then fresh comparable-sale estimates, then tax-roll references. Each match shows its valuation basis. Deal review and property CSVs calculate the maximum target price from the value and the minimum required value from the price. Preliminary and tax-roll figures retain their evidence labels.
+Opportunities compares current seller terms with named buyers’ published criteria. A recorded property-specific buyer budget takes precedence and includes buyer closing costs. The Cleveland flip screen uses ReStar’s published 78% of after-repair value less repairs, then subtracts the seller price to calculate potential gross assignment fee. Its published margin already allows for ordinary holding, closing and resale costs. Memphis rental candidates must fit the published ZIP, property type, bedrooms, purchase price, rent and after-repair criteria. A broad purchase cap never counts as a property-specific offer. Missing inputs stay visible. Only signed, reviewed contracts qualify for Investor offers.
+
+The Cleveland marketplace feed reads publicly advertised single-family fix-and-flip listings. Its prices and rehab projections are publisher estimates. Verify address, comps, condition, contract price and further assignment rights. Failed or stale feeds supply no automatic purchase price for fee screening. Research sources and buyer terms are linked on the dashboard.
 
 ### Coverage
 

@@ -18,7 +18,7 @@ def main():
            '| Source | Status | Records | Last success | Publisher edition |','|---|---|---:|---|---|']
     for s in d['sources'].values():
         lines.append('| '+' | '.join([link(s['name'],s['url']),s['status'],str(len(s['rows'])),str(s.get('success') or 'Unknown')[:10],str(s.get('edition') or 'Unknown')])+' |')
-    for key in ['trustee','landbank','hud','cleveland']:
+    for key in [key for key in ('wholesale','trustee','landbank','hud','cleveland') if key in d['sources']]:
         s=d['sources'][key];lines.extend(['','## '+s['name'],'','Up to 15 records, with Memphis pilot ZIPs first.','','| Property record | City | ZIP | Advertised sale |','|---|---|---|---|'])
         for p in sorted(s['rows'],key=lambda p:(p['zip'] not in ['38109','38114'],p.get('auction',''),p['address']))[:15]:
             lines.append('| '+' | '.join([link(p['address'],p['url']),p['city'],p['zip'],p.get('auction','—')])+' |')

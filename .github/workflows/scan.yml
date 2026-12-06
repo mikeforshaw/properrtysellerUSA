@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
     paths: ['tests/**', 'scripts/**', 'public/app.js', 'public/index.html', 'public/styles.css', 'requirements.txt', '.github/workflows/scan.yml']
+  pull_request:
+    branches: [main]
+    paths: ['tests/**', 'scripts/**', 'public/app.js', 'public/index.html', 'public/styles.css', 'requirements.txt', '.github/workflows/scan.yml']
 concurrency:
   group: acquisition-desk
   cancel-in-progress: false

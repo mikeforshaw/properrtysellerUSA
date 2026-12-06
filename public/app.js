@@ -160,8 +160,8 @@ function evidenceSummary(p){
 function sellerMailto(p){
  const subject='Property enquiry \u2013 '+p.address+', '+p.city+', '+p.state+' '+p.zip;
  const source=p.route||'your listing';
- const body='Hi,\n\nI came across your property at '+p.address+', '+p.city+', '+p.state+' '+p.zip+' (via '+source+') and I\u2019m interested in a quick cash purchase.\n\nI\u2019m a real estate buyer and wholesaler working in your area. Could you share your best price and ideal timeline for closing?\n\nI can move quickly and can work around your schedule. Please let me know if you\u2019d like to set up a brief call.\n\nBest regards,\n[YOUR NAME]\n[YOUR PHONE]';
- return 'mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ const body='Hi,\n\nI came across your property at '+p.address+', '+p.city+', '+p.state+' '+p.zip+' (via '+source+') and I\u2019m interested in a quick cash purchase.\n\nI\u2019m a real estate buyer and wholesaler working in your area. Could you share your best price and ideal timeline for closing?\n\nI can move quickly and can work around your schedule. Please let me know if you\u2019d like to set up a brief call.\n\nBest regards,\nMichael\naccounts@galami.com';
+ return 'mailto:accounts@galami.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }
 function buyerMailto(p,buyer){
  const n=draftFor(p),s=buyerScreen(p);
@@ -169,7 +169,7 @@ function buyerMailto(p,buyer){
  const fee=s.spread!=null&&s.spread>0?'\nEstimated assignment fee room: '+targetMoney(s.spread)+'.':'';
  const sourceUrl=p.url||'';
  const subject='Wholesale deal \u2013 '+p.address+', '+p.city+', '+p.state+' \u2013 asking '+ask;
- const body='Hi '+buyer.name+',\n\nI have a wholesale deal that may fit your criteria.\n\nAddress: '+p.address+', '+p.city+', '+p.state+' '+p.zip+'\nRoute: '+p.route+'\nAsking price: '+ask+fee+'\nSource: '+sourceUrl+'\n\nPlease confirm your current purchase criteria and availability before I proceed.\n\nBest regards,\n[YOUR NAME]\n[YOUR PHONE]';
+ const body='Hi '+buyer.name+',\n\nI have a wholesale deal that may fit your criteria.\n\nAddress: '+p.address+', '+p.city+', '+p.state+' '+p.zip+'\nRoute: '+p.route+'\nAsking price: '+ask+fee+'\nSource: '+sourceUrl+'\n\nPlease confirm your current purchase criteria and availability before I proceed.\n\nBest regards,\nMichael\naccounts@galami.com';
  const to=buyer.email||'';
  return 'mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }

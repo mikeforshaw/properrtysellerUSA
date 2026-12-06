@@ -29,6 +29,10 @@ function updateTarget(input){
  const n=input.valueAsNumber;
  if(!validTarget(n))return;
  targetPercent=n;
+ if(input.closest('#filter-target-control')){
+  byId('target').checked=true;
+  limit=30;
+ }
  try{localStorage.setItem(targetKey,String(n));}catch{}
  document.querySelectorAll('[data-target-percent]').forEach(other=>{if(other!==input)other.value=n;});
  if(view==='overview'){
@@ -74,7 +78,10 @@ try {notes=JSON.parse(localStorage.getItem('propertyseller-reviews-v1')||'{}')||
 const review = p => notes[p.id]||{};
 function ready(p){
  const n=review(p);
- return n.priceBasis!=='asking' && n.valueBasis!=='screen' && n.rights && n.title && n.permission && n.expires>=day() && n.price>0 && n.value>0 && Number.isFinite(n.fee) && Number.isFinite(n.costs) && n.limit>0 && n.price+n.fee+n.costs<=n.limit;
+ const cents=v=>Math.round(v*100);
+ return n.priceBasis==='contract' && n.valueBasis==='reviewed' && n.rights && n.title && n.permission &&
+  n.expires>=day() && [n.price,n.value,n.fee,n.limit].every(v=>Number.isFinite(v)&&v>0) &&
+  Number.isFinite(n.costs) && n.costs>=0 && cents(n.price)+cents(n.fee)+cents(n.costs)<=cents(n.limit);
 }
 function market(p){return ['Memphis','Cordova','Bartlett','Arlington','Collierville','Germantown','Millington','Lakeland','Eads'].includes(p.city)&&p.state==='TN'?'Memphis':(['Fort Worth','Dallas'].includes(p.city)&&p.state==='TX'?'Dallas–Fort Worth':p.city);}
 function matches(p){return buyers.filter(b=>b.state===p.state && market(p)===market(b) && (!b.zips.length || b.zips.includes(p.zip)));}
@@ -97,6 +104,9 @@ function parcelEvidence(p){
 function recent(d,days=3){
  const age=Date.now()-Date.parse(d);
  return Number.isFinite(age)&&age>=-86400000&&age<days*86400000;
+}
+function sellerPropertyType(c){
+ return ({'VCNT LOT':'Vacant lot','VCNT LAND':'Vacant land','HOUSE':'House','PUD ATTACHED':'Attached home'})[c?.use]||c?.use||'';
 }
 function currentAsk(c){return c?.available&&c.ask>0&&recent(c.checked);}
 function draftValue(e){return e.sales?.estimate>0&&recent(e.oh.checked,7)?e.sales.estimate:null;}
@@ -197,23 +207,26 @@ function comparisonFor(p){
  if(tax>0)return {price:n.price,value:tax,basis:'Tax-roll reference',year:c?.year};
  return null;
 }
-function atTarget(p){
- const pair=comparisonFor(p);
+function meetsTarget(pair){
  return Boolean(pair&&targetFigures(pair.price,pair.value).gap>=0);
 }
+function atTarget(p){return meetsTarget(comparisonFor(p));}
 function targetSummary(active){
- let covered=0,lowest=Infinity;
+ let covered=0,vacant=0,lowest=Infinity;
  const byBasis={'Reviewed as-is':0,'Comparable-sale estimate':0,'Tax-roll reference':0};
  for(const p of active){
   const pair=comparisonFor(p);
   if(!pair)continue;
   covered++;
   lowest=Math.min(lowest,Math.ceil(Math.round(pair.price*100)*10000/Math.round(pair.value*100))/100);
-  if(targetFigures(pair.price,pair.value).gap>=0)byBasis[pair.basis]++;
+  if(meetsTarget(pair)){
+   byBasis[pair.basis]++;
+   if(['VCNT LOT','VCNT LAND'].includes(parcelEvidence(p).catalog?.use))vacant++;
+  }
  }
  const count=Object.values(byBasis).reduce((a,b)=>a+b,0);
  const breakdown=Object.entries(byBasis).filter(([,n])=>n).map(([basis,n])=>n.toLocaleString()+' '+basis.toLowerCase()).join(' · ');
- const detail=count?breakdown:covered?'Lowest qualifying target in this scan: '+lowest+'%.':'No available record has both a usable price and valuation.';
+ const detail=count?breakdown+(vacant?' · includes '+vacant+' vacant '+(vacant===1?'parcel':'parcels'):''):covered?'Lowest target that includes a property here is '+lowest+'%.':'No available record has both a usable price and valuation.';
  return {count,covered,detail};
 }
 function stat(n,label,detail,tab){
@@ -288,13 +301,32 @@ function render(){
  rows=rows.filter(p=>[p.name,p.address,p.city,p.state,p.zip,...(p.zips||[])].join(' ').toLowerCase().includes(q));
  if(!isBuyer)rows=rows.filter(p=>{
    const n=review(p);
-   return (!byId('route').value||p.route===byId('route').value) && (view!=='saved'||n.saved) && (view!=='ready'||ready(p)) && (!byId('target').checked||atTarget(p));
+   return (!byId('route').value||p.route===byId('route').value) && (view!=='saved'||n.saved) && (view!=='ready'||ready(p));
  });
+ const filterTarget=!isBuyer&&byId('target').checked;
+ const pool=rows;
+ const ratios=new Map();
+ if(filterTarget){
+  rows=pool.filter(p=>{
+   const pair=comparisonFor(p);
+   if(!meetsTarget(pair))return false;
+   ratios.set(p.id,pair.price/pair.value);
+   return true;
+  });
+ }
  const scores=new Map();
- if(!isBuyer){rows.forEach(p=>scores.set(p.id,score(p)));rows.sort((a,b)=>scores.get(b.id)-scores.get(a.id)||a.address.localeCompare(b.address));}
+ if(!isBuyer){
+  rows.forEach(p=>scores.set(p.id,score(p)));
+  rows.sort((a,b)=>(filterTarget?ratios.get(a.id)-ratios.get(b.id):0)||scores.get(b.id)-scores.get(a.id)||a.address.localeCompare(b.address));
+ }
  visible=rows;byId('more').hidden=rows.length<=limit;byId('export').disabled=!rows.length;
  const description={buyers:'Published criteria and observed acquisitions. Confirm current interest and funding.',ready:'Locally reviewed contracts with a current assignment right and a buyer budget covering the entered costs.',saved:'Your shortlist on this device.',leads:'Ranked by research relevance. Open a record for the score breakdown and next check.'};
- byId('info').textContent=rows.length.toLocaleString()+' results · '+(!isBuyer&&byId('target').checked?'Matches use the price and valuation basis shown for each property.':description[view]);
+ byId('info').textContent=rows.length.toLocaleString()+' results · '+(!isBuyer&&byId('target').checked?'Lowest price as a percentage of reference value first. Each row shows the valuation source.':description[view]);
+ if(!rows.length&&filterTarget&&pool.length){
+  const summary=targetSummary(pool);
+  byId('results').innerHTML='<div class="empty">'+esc(summary.covered?'No property in this selection meets '+targetPercent+'%. '+summary.detail:'No property in this selection has both a usable seller price and a reference value. Open a record to review its evidence.')+'</div>';
+  return;
+ }
  if(!rows.length){byId('results').innerHTML='<div class="empty">'+({saved:'Open a property and choose “Save to shortlist”.',ready:'No reviewed contracts match. Open a property to record its price, value, buyer budget and verified contract rights.'}[view]||'No records meet these filters. Try another market or review the source coverage.')+'</div>';return;}
  if(isBuyer){byId('results').innerHTML='<div class="cards">'+rows.slice(0,limit).map(b=>'<article class="card"><small>'+esc(b.kind)+'</small><h3>'+esc(b.name)+'</h3><p>'+esc(b.city+', '+b.state)+'</p><p>'+esc(b.note||((b.count||0)+' parcels acquired across '+b.dates+' dates. Median recorded price '+money(b.median)+'. Latest acquisition '+b.latest+'.'))+'</p>'+link(b.url,'Buyer evidence')+'</article>').join('')+'</div>';return;}
  byId('results').innerHTML='<table><thead><tr><th>Property</th><th>Evidence</th><th>Price / value</th><th>Priority</th></tr></thead><tbody>'+rows.slice(0,limit).map(p=>{
@@ -303,7 +335,7 @@ function render(){
  const display=pair?targetMoney(pair.price)+' / '+targetMoney(pair.value):(c&&!c.available?esc(c.status):n.price>0?'Price '+targetMoney(n.price):'Price unavailable');
  const basis=pair?'<small>'+esc(pair.basis)+(pair.year?' ('+esc(pair.year)+')':'')+' · '+(100*pair.price/pair.value).toFixed(2)+'%</small>':'';
  const hint=t.ceiling!==null?'Target ceiling '+targetMoney(t.ceiling):t.required!==null?'Needs as-is value of '+targetMoney(t.required):'';
- return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc(p.city+', '+p.state+' '+p.zip)+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+display+basis+(hint?'<small>'+esc(hint)+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
+ return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc([p.city+', '+p.state+' '+p.zip,sellerPropertyType(c)].filter(Boolean).join(' · '))+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+display+basis+(hint?'<small>'+esc(hint)+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
 }
 function renderSources(){
  byId('more').hidden=true;byId('info').textContent='Last scan '+short(data.checked)+'. The publisher’s edition can predate retrieval.';
@@ -332,6 +364,8 @@ function openRecord(p){
   const taxValue=parcelEvidence(p).catalog?.assessment||p.assessment;
   if(ceiling===null&&taxValue>0)lines.push('Tax-roll reference only: '+targetPercent+'% of '+money(taxValue)+' is '+targetMoney(targetFigures(null,taxValue).ceiling)+'. Use an independently supported as-is value to review this screening result.');
   const room=amount('limit')-price-amount('fee')-amount('costs');
+  const maxFee=amount('limit')-price-amount('costs');
+  if(Number.isFinite(maxFee))lines.push(maxFee>0?'Maximum assignment fee within this buyer budget '+targetMoney(maxFee)+'.':'This buyer budget leaves no room for a positive assignment fee.');
   if(Number.isFinite(room))lines.push('Remaining purchase budget '+targetMoney(room)+'.');
   byId('calc').textContent=lines.join(' ');
  }
@@ -350,7 +384,7 @@ function openRecord(p){
 function exportCsv(){
  let header,values;
  if(view==='buyers'){header=['Name','Market','Evidence type','Last recorded purchase','Source'];values=visible.map(b=>[b.name,market(b),b.kind,b.latest,b.url]);}
- else{header=['Address','City','State','ZIP','Evidence','Priority','Seller / contract price','Price basis','As-is value / estimate','Value basis','Assignment fee','Buyer closing costs','Buyer budget','Target percent','Screen price','Screen reference value','Screen valuation basis','Target price ceiling','Minimum as-is value needed','Room below ceiling','Assignment review','Source'];values=visible.map(p=>{const n=draftFor(p),pair=comparisonFor(p);const t=targetFigures(pair?.price??n.price,pair?.value??n.value);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.priceBasis,n.value,n.valueBasis,n.fee,n.costs,n.limit,targetPercent,pair?.price,pair?.value,pair?.basis,t.ceiling,t.required,t.gap,ready(p)?'Reviewed':'Research only',p.url];});}
+ else{header=['Address','City','State','ZIP','Evidence','Priority','Seller / contract price','Price basis','As-is value / estimate','Value basis','Assignment fee','Buyer closing costs','Buyer budget','Target percent','Screen price','Screen reference value','Screen valuation basis','Target price ceiling','Minimum as-is value needed','Room below ceiling','Assignment review','Source','Seller property type'];values=visible.map(p=>{const n=draftFor(p),pair=comparisonFor(p);const t=targetFigures(pair?.price??n.price,pair?.value??n.value);return [p.address,p.city,p.state,p.zip,p.route,score(p),n.price,n.priceBasis,n.value,n.valueBasis,n.fee,n.costs,n.limit,targetPercent,pair?.price,pair?.value,pair?.basis,t.ceiling,t.required,t.gap,ready(p)?'Reviewed':'Research only',p.url,sellerPropertyType(parcelEvidence(p).catalog)];});}
  const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
  const url=URL.createObjectURL(new Blob(['\ufeff'+[header,...values].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='propertyseller-'+view+'-'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -367,7 +401,8 @@ async function start(){
  }
  Object.entries(data.sources).forEach(([key,s])=>{if(key!=='investors')leads.push(...s.rows.map(p=>({...p,source:key})));});
  buyers=[...data.briefs,...data.sources.investors.rows];const problems=Object.values(data.sources).filter(s=>s.status!=='Retrieved').length;
- byId('stamp').textContent='Scan '+short(data.checked)+(problems?' · '+problems+' feeds need review':' · all feeds retrieved')+(Date.now()-Date.parse(data.checked)>172800000?' · snapshot overdue':'');
+ const qualificationIssues=data.qualification?.issues?.length||0;
+ byId('stamp').textContent='Scan '+short(data.checked)+(qualificationIssues?' · '+qualificationIssues+' qualification issues':'')+(problems?' · '+problems+' feeds need review':' · all feeds retrieved')+(Date.now()-Date.parse(data.checked)>172800000?' · snapshot overdue':'');
  document.addEventListener('click',event=>{
   const button=event.target.closest('button[data-tab],button[data-go]');
   if(!button)return;

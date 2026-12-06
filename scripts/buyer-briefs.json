@@ -49,6 +49,7 @@
     "kind": "Published brief",
     "city": "Cleveland",
     "state": "OH",
+    "email": "acquisitions@restar.io",
     "rule": "flip",
     "percent": 78,
     "zips": [
@@ -75,5 +76,53 @@
     "note": "Single-family homes. Screens the total price including the assignment fee plus repairs at up to 78% of after-repair value. A written offer follows its own review.",
     "url": "https://acquisitions.restar.io/wholesalers/submit-a-deal/",
     "marketUrl": "https://acquisitions.restar.io/we-buy-houses/ohio/cleveland/"
+  },
+  {
+    "name": "Opri Group",
+    "kind": "Published brief",
+    "city": "Toledo",
+    "state": "OH",
+    "zips": [],
+    "note": "Toledo-based acquisition firm; publishes a buy box on-site covering single-family and value-add; claims 7-day average close and $12M+ deployed. Confirm current price range and property type criteria before submitting.",
+    "url": "https://oprigroup.com/"
+  },
+  {
+    "name": "AD1 Resources",
+    "kind": "Published brief",
+    "city": "Columbus",
+    "state": "OH",
+    "zips": [],
+    "note": "Private acquisitions firm active in Columbus, Cincinnati and Cleveland for 20+ years; buys SFR portfolios, multifamily 5–30 units, and value-add plays in any condition; offers within 7 days, all-cash or conventional close in 30. Confirm current price range before submitting.",
+    "url": "https://ad1resources.com/"
+  },
+  {
+    "name": "Simple Quarters",
+    "kind": "Recorded buyer",
+    "city": "Indianapolis",
+    "state": "IN",
+    "zips": [],
+    "note": "Family-owned Indianapolis direct cash buyer since 2014; 250+ closings in 2025 alone across Marion County; buys as-is, occupied or vacant, with closings as fast as 7 days. Confirm current price range and covered ZIP codes before submitting.",
+    "url": "https://www.simplequarters.com/neighborhoods/indianapolis"
+  },
+  {
+    "name": "Chris Buys Homes STL",
+    "kind": "Recorded buyer",
+    "city": "St. Louis",
+    "state": "MO",
+    "zips": [],
+    "note": "Local St. Louis cash buyer with 1,500+ houses purchased across St. Louis City, St. Louis County, St. Charles County and Jefferson County; 4.8-star rating from 350+ reviews. Confirm current price range and fee treatment before submitting.",
+    "url": "https://www.chrisbuyshomesstl.com/"
+  },
+  {
+    "name": "S8 Acquisition · Kansas City",
+    "kind": "Published brief",
+    "city": "Kansas City",
+    "state": "MO",
+    "zips": [],
+    "beds": 3,
+    "rule": "rental",
+    "max": 140000,
+    "note": "Published buy box: SFR rentals $50K–$140K with 3+ beds and $1,200+/mo rent; fix-and-flip $50K–$100K purchase with $20K–$30K rehab; Section 8 and tenant-occupied rentals prioritized; no mobile or manufactured homes. Use the ClickUp submission guide linked in the BiggerPockets post.",
+    "url": "https://www.biggerpockets.com/forums/517/topics/1320794-kansas-city-mo-seeking-investment-properties-and-acquisition-partners"
   }
 ]

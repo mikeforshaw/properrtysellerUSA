@@ -4,11 +4,20 @@ Last scan 2026-12-06 UTC. Open a source to verify current status. The standalone
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 1 | 2026-12-06 | Unknown |
 | [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-06 | Unknown |
 | [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-06 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1725 | 2026-12-06 | 2026-11-29 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1725 | 2026-12-06 | 2026-12-05 |
 | [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-06 | 2026-10-23 |
 | [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 107 | 2026-12-06 | 2026-12-05 |
+
+## Cleveland wholesale listings
+
+Up to 15 records, with Memphis pilot ZIPs first.
+
+| Property record | City | ZIP | Advertised sale |
+|---|---|---|---|
+| [Cleveland listing #2303](<https://www.buyboxcartel.com/property-Listing/2303>) | Cleveland | 44120 | — |
 
 ## Shelby County trustee notices
 
@@ -87,6 +96,7 @@ Published criteria and repeat corporate purchases. Confirm present interest and 
 - [Memphis rental buyer · James Jones](<https://www.biggerpockets.com/forums/517/topics/1319343-wholesaler-looking-to-work-with-cash-buyers>) · Memphis · Published brief
 - [Grace National Holdings](<https://www.gracenatl.com/>) · Birmingham · Published brief
 - [IK Capital Group](<https://www.ikcapitalgroup.com/partners>) · Dallas · Published brief
+- [ReStar Acquisitions](<https://acquisitions.restar.io/wholesalers/submit-a-deal/>) · Cleveland · Published brief
 - [TGIF PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTQ0MDIwMjA=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [SEAWAVE 3 LLC](<https://myplace.cuyahogacounty.gov/MDA4MjQwODc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [REKRUTOHIO LLC](<https://myplace.cuyahogacounty.gov/MTMwMDExMDc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer

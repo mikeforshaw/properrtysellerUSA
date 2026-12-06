@@ -38,3 +38,20 @@ test('rental brief enforces the actual criteria and never treats its cap as a bi
  for(const change of [{price:100000},{arv:160000},{rent:1100},{beds:2}])assert.equal(screen(p,{...n,...change},q).rank,0);
  q.catalog.x.use='VCNT LOT';assert.equal(screen(p,n,q).rank,0);
 });
+
+function health(p,reviewData,qualExtra={}){
+ const notesArg={};
+ if(reviewData)notesArg[p.id]=reviewData;
+ const ctx={p,notesArg,briefs:[],qualExtra};
+ return runInNewContext(app+'\ndata={briefs,sources:{},qualification:qualExtra};notes=notesArg;markupHealth(p)',ctx);
+}
+test('markupHealth returns healthy when reviewed fee room meets the threshold',()=>{
+ // price $50k, reviewed as-is value $80k → fee room $30k ≥ min($5000, 10%×$50k=$5000) → healthy
+ const p={id:'mh1'};
+ assert.equal(health(p,{price:50000,value:80000,valueBasis:'reviewed'}),'healthy');
+});
+test('markupHealth returns thin when fee room is positive but below threshold',()=>{
+ // price $50000, reviewed value $51000 → fee room $1000 < threshold $5000 → thin
+ const p={id:'mh2'};
+ assert.equal(health(p,{price:50000,value:51000,valueBasis:'reviewed'}),'thin');
+});

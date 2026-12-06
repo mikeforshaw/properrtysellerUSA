@@ -179,6 +179,13 @@ function renderQualification(p){
  const lines=[];
  const investor=buyerScreen(p).buyer;
  if(investor)lines.push('<p>'+link(investor.url,investor.name)+' · '+esc(investor.note)+'</p>');
+ // markup health badge
+ const mh=markupHealth(p);
+ if(mh==='healthy')lines.push('<p><span class="badge badge-green">🟢 Fee room OK</span></p>');
+ else if(mh==='thin')lines.push('<p><span class="badge badge-amber">🟡 Fee room thin</span></p>');
+ // partial buyer match note
+ const partialBuyers=matches(p).filter(b=>b.kind==='Published brief'&&matchQuality(p,b)==='partial');
+ if(partialBuyers.length)lines.push('<p class="partial-match">⚠ Partial match — confirm criteria: '+partialBuyers.map(b=>esc(b.name)).join(', ')+'</p>');
  if(c){
   lines.push('<p><b>'+esc(c.status||'Status unconfirmed')+'</b> · '+esc(c.use||'Use unreported')+' · '+link(c.url,'Seller parcel')+' · checked '+esc(c.checked)+'</p>');
   if(c.ask>0)lines.push('<p>'+ (ask?'Published seller asking price': 'Catalogue price on record')+' <b>'+money(c.ask)+'</b>'+(ask?'':' · availability or freshness needs confirmation')+'</p>');
@@ -390,7 +397,9 @@ function render(){
  const display=pair?targetMoney(pair.price)+' / '+targetMoney(pair.value):(c&&!c.available?esc(c.status):n.price>0?'Price '+targetMoney(n.price):'Price unavailable');
  const basis=pair?'<small>'+esc(pair.basis)+(pair.year?' ('+esc(pair.year)+')':'')+' · '+(100*pair.price/pair.value).toFixed(2)+'%</small>':'';
  const hint=screenText(screens.get(p.id));
- return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc([p.city+', '+p.state+' '+p.zip,sellerPropertyType(c)].filter(Boolean).join(' · '))+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+display+basis+(hint?'<small>'+esc(hint)+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
+ const mhr=markupHealth(p);
+ const mhBadge=mhr==='healthy'?'<span class="badge badge-green">🟢 Fee room OK</span>':mhr==='thin'?'<span class="badge badge-amber">🟡 Fee room thin</span>':'';
+ return '<tr><td><button class="rowlink" data-property="'+esc(p.id)+'">'+esc(p.address)+'</button><small>'+esc([p.city+', '+p.state+' '+p.zip,sellerPropertyType(c)].filter(Boolean).join(' · '))+'</small></td><td><span class="tag">'+esc(p.route)+'</span>'+(p.auction?'<small>Advertised '+esc(p.auction)+'</small>':'')+'</td><td>'+display+basis+(hint?'<small>'+esc(hint)+'</small>':'')+(mhBadge?'<small>'+mhBadge+'</small>':'')+'</td><td class="score">'+scores.get(p.id)+'</td></tr>';}).join('')+'</tbody></table>';
 }
 function renderSources(){
  byId('more').hidden=true;byId('info').textContent='Last scan '+short(data.checked)+'. The publisher’s edition can predate retrieval.';

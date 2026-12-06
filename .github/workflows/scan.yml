@@ -37,6 +37,11 @@ jobs:
       - name: Qualify addresses against seller and parcel evidence
         run: python scripts/qualify.py
       - run: python scripts/publish.py
+      - name: Fetch previous snapshot for diff
+        run: |
+          git show HEAD:public/data/snapshot.json > /tmp/prev_snapshot.json 2>/dev/null || true
+      - name: New-lead diff alert
+        run: python scripts/diff_alert.py
       - name: Publish latest research to the repository
         run: |
           git config user.name "github-actions[bot]"

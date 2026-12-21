@@ -1,15 +1,15 @@
 # Daily property search
 
-Last scan 2026-12-20 UTC. Open a source to verify current status. The standalone dashboard includes every record.
+Last scan 2026-12-21 UTC. Open a source to verify current status. The standalone dashboard includes every record.
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
-| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 2 | 2026-12-20 | Unknown |
-| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 5 | 2026-12-20 | Unknown |
-| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-20 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1724 | 2026-12-20 | 2026-12-19 |
-| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-20 | 2026-10-23 |
-| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 104 | 2026-12-20 | 2026-12-19 |
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 3 | 2026-12-21 | Unknown |
+| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-21 | Unknown |
+| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-21 | 2026-10-15 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1724 | 2026-12-21 | 2026-12-21 |
+| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-21 | 2026-10-23 |
+| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 109 | 2026-12-21 | 2026-12-21 |
 
 ## Cleveland wholesale listings
 
@@ -19,6 +19,7 @@ Up to 15 records, with Memphis pilot ZIPs first.
 |---|---|---|---|
 | [Cleveland listing #2303](<https://www.buyboxcartel.com/property-Listing/2303>) | Cleveland | 44120 | — |
 | [Cleveland listing #2647](<https://www.buyboxcartel.com/property-Listing/2647>) | Cleveland | 44105 | — |
+| [Cleveland listing #2692](<https://www.buyboxcartel.com/property-Listing/2692>) | Cleveland | 44127 | — |
 
 ## Shelby County trustee notices
 
@@ -31,6 +32,7 @@ Up to 15 records, with Memphis pilot ZIPs first.
 | [1141 Mt Vernon Rd](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38111 | 2027-01-26 |
 | [3027 Edgeware Rd S](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38118 | 2027-02-04 |
 | [1510 Wood Farms Dr](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Cordova | 38016 | 2027-02-09 |
+| [3058 Bluefield Street](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38128 | 2027-02-18 |
 
 ## Shelby County Land Bank
 
@@ -102,10 +104,10 @@ Published criteria and repeat corporate purchases. Confirm present interest and 
 - [Simple Quarters](<https://www.simplequarters.com/neighborhoods/indianapolis>) · Indianapolis · Recorded buyer
 - [Chris Buys Homes STL](<https://www.chrisbuyshomesstl.com/>) · St. Louis · Recorded buyer
 - [S8 Acquisition · Kansas City](<https://www.biggerpockets.com/forums/517/topics/1320794-kansas-city-mo-seeking-investment-properties-and-acquisition-partners>) · Kansas City · Published brief
-- [TGIF PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTM0MjYwOTY=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
-- [GS REP FUND I LOC LLC](<https://myplace.cuyahogacounty.gov/MTM3MTgxMzU=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [TGIF PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTEzMjAwNDc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [GS REP FUND I LOC LLC](<https://myplace.cuyahogacounty.gov/MTM5MDcwNTA=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [REKRUTOHIO LLC](<https://myplace.cuyahogacounty.gov/MTQzMDcwNzM=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [SEAWAVE 3 LLC](<https://myplace.cuyahogacounty.gov/MDA4MjQwODc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
-- [REKRUTOHIO LLC](<https://myplace.cuyahogacounty.gov/MTA1MjcwNzk=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [JMJ OH PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTM1MDkwODc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [STK OHIO 1 LLC](<https://myplace.cuyahogacounty.gov/MTM4MDMxMjc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [VOUCHSAFE OH01 LLC](<https://myplace.cuyahogacounty.gov/MTQyMTQwNTY=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer

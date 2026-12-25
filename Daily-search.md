@@ -1,15 +1,15 @@
 # Daily property search
 
-Last scan 2026-12-24 UTC. Open a source to verify current status. The standalone dashboard includes every record.
+Last scan 2026-12-25 UTC. Open a source to verify current status. The standalone dashboard includes every record.
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
-| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 6 | 2026-12-24 | Unknown |
-| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-24 | Unknown |
-| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-24 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1724 | 2026-12-24 | 2026-12-22 |
-| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-24 | 2026-10-23 |
-| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 107 | 2026-12-24 | 2026-12-22 |
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 7 | 2026-12-25 | Unknown |
+| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-25 | Unknown |
+| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-25 | 2026-10-15 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1724 | 2026-12-25 | 2026-12-22 |
+| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-25 | 2026-10-23 |
+| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 107 | 2026-12-25 | 2026-12-22 |
 
 ## Cleveland wholesale listings
 
@@ -17,6 +17,7 @@ Up to 15 records, with Memphis pilot ZIPs first.
 
 | Property record | City | ZIP | Advertised sale |
 |---|---|---|---|
+| [Cleveland listing #2101](<https://www.buyboxcartel.com/property-Listing/2101>) | Cleveland | 44105 | — |
 | [Cleveland listing #2303](<https://www.buyboxcartel.com/property-Listing/2303>) | Cleveland | 44120 | — |
 | [Cleveland listing #2692](<https://www.buyboxcartel.com/property-Listing/2692>) | Cleveland | 44127 | — |
 | [Cleveland listing #2707](<https://www.buyboxcartel.com/property-Listing/2707>) | Cleveland | 44110 | — |

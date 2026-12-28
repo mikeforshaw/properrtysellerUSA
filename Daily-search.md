@@ -1,15 +1,15 @@
 # Daily property search
 
-Last scan 2026-12-27 UTC. Open a source to verify current status. The standalone dashboard includes every record.
+Last scan 2026-12-28 UTC. Open a source to verify current status. The standalone dashboard includes every record.
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
-| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 6 | 2026-12-27 | Unknown |
-| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-27 | Unknown |
-| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-27 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1724 | 2026-12-27 | 2026-12-22 |
-| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-27 | 2026-10-23 |
-| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 104 | 2026-12-27 | 2026-12-22 |
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Check source | 6 | 2026-12-27 | Unknown |
+| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-28 | Unknown |
+| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-28 | 2026-10-15 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1701 | 2026-12-28 | 2026-12-28 |
+| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-28 | 2026-10-23 |
+| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 99 | 2026-12-28 | 2026-12-28 |
 
 ## Cleveland wholesale listings
 
@@ -107,9 +107,9 @@ Published criteria and repeat corporate purchases. Confirm present interest and 
 - [Simple Quarters](<https://www.simplequarters.com/neighborhoods/indianapolis>) · Indianapolis · Recorded buyer
 - [Chris Buys Homes STL](<https://www.chrisbuyshomesstl.com/>) · St. Louis · Recorded buyer
 - [S8 Acquisition · Kansas City](<https://www.biggerpockets.com/forums/517/topics/1320794-kansas-city-mo-seeking-investment-properties-and-acquisition-partners>) · Kansas City · Published brief
-- [TGIF PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTEzMjAwNDc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
-- [GS REP FUND I LOC LLC](<https://myplace.cuyahogacounty.gov/MTM5MDcwNTA=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
-- [REKRUTOHIO LLC](<https://myplace.cuyahogacounty.gov/MTQzMDcwNzM=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [TGIF PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTM3MDkxMDE=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [GS REP FUND I LOC LLC](<https://myplace.cuyahogacounty.gov/MTEwMTUwNzM=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [REKRUTOHIO LLC](<https://myplace.cuyahogacounty.gov/MTM3MTAwMTg=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [SEAWAVE 3 LLC](<https://myplace.cuyahogacounty.gov/MDA4MjQwODc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [STK OHIO 1 LLC](<https://myplace.cuyahogacounty.gov/MTM4MDMxMjc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [VOUCHSAFE OH01 LLC](<https://myplace.cuyahogacounty.gov/MTQyMTQwNTY=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer

@@ -1,15 +1,15 @@
 # Daily property search
 
-Last scan 2026-12-28 UTC. Open a source to verify current status. The standalone dashboard includes every record.
+Last scan 2026-12-29 UTC. Open a source to verify current status. The standalone dashboard includes every record.
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
-| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Check source | 6 | 2026-12-27 | Unknown |
-| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 6 | 2026-12-28 | Unknown |
-| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-28 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1701 | 2026-12-28 | 2026-12-28 |
-| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-28 | 2026-10-23 |
-| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 99 | 2026-12-28 | 2026-12-28 |
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 7 | 2026-12-29 | Unknown |
+| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 5 | 2026-12-29 | Unknown |
+| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-29 | 2026-10-15 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1701 | 2026-12-29 | 2026-12-28 |
+| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-29 | 2026-10-23 |
+| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 99 | 2026-12-29 | 2026-12-28 |
 
 ## Cleveland wholesale listings
 
@@ -23,6 +23,7 @@ Up to 15 records, with Memphis pilot ZIPs first.
 | [Cleveland listing #2710](<https://www.buyboxcartel.com/property-Listing/2710>) | Cleveland | 44103 | — |
 | [Cleveland listing #2729](<https://www.buyboxcartel.com/property-Listing/2729>) | Cleveland | 44106 | — |
 | [Cleveland listing #2737](<https://www.buyboxcartel.com/property-Listing/2737>) | Cleveland | 44108 | — |
+| [Cleveland listing #2763](<https://www.buyboxcartel.com/property-Listing/2763>) | Cleveland | 44106 | — |
 
 ## Shelby County trustee notices
 
@@ -34,7 +35,6 @@ Up to 15 records, with Memphis pilot ZIPs first.
 | [8444 Kamin Lane](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38125 | 2027-01-21 |
 | [1141 Mt Vernon Rd](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38111 | 2027-01-26 |
 | [3027 Edgeware Rd S](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38118 | 2027-02-04 |
-| [1510 Wood Farms Dr](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Cordova | 38016 | 2027-02-09 |
 | [3058 Bluefield Street](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Memphis | 38128 | 2027-02-18 |
 
 ## Shelby County Land Bank

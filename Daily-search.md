@@ -1,15 +1,15 @@
 # Daily property search
 
-Last scan 2026-12-29 UTC. Open a source to verify current status. The standalone dashboard includes every record.
+Last scan 2026-12-30 UTC. Open a source to verify current status. The standalone dashboard includes every record.
 
 | Source | Status | Records | Last success | Publisher edition |
 |---|---|---:|---|---|
-| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 7 | 2026-12-29 | Unknown |
-| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 5 | 2026-12-29 | Unknown |
-| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-29 | 2026-10-15 |
-| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1701 | 2026-12-29 | 2026-12-28 |
-| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-29 | 2026-10-23 |
-| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 99 | 2026-12-29 | 2026-12-28 |
+| [Cleveland wholesale listings](<https://www.buyboxcartel.com/wholesale-properties/cleveland-oh>) | Retrieved | 7 | 2026-12-30 | Unknown |
+| [Shelby County trustee notices](<https://www.brockandscott.com/foreclosure-sales/?_sft_foreclosure_state=tn&dir=asc&sort=bookpage>) | Retrieved | 5 | 2026-12-30 | Unknown |
+| [Shelby County Land Bank](<https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/SCLB/FeatureServer/0>) | Retrieved | 178 | 2026-12-30 | 2026-10-15 |
+| [Cleveland foreclosure flags](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 1701 | 2026-12-30 | 2026-12-28 |
+| [HUD single-family REO](<https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/SF_REO/FeatureServer/0>) | Retrieved | 6 | 2026-12-30 | 2026-10-23 |
+| [Cleveland recorded acquisitions](<https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Parcel_Analytics_(PUBLIC_DRAFT_)/FeatureServer/0>) | Retrieved | 99 | 2026-12-30 | 2026-12-28 |
 
 ## Cleveland wholesale listings
 
@@ -115,5 +115,5 @@ Published criteria and repeat corporate purchases. Confirm present interest and 
 - [VOUCHSAFE OH01 LLC](<https://myplace.cuyahogacounty.gov/MTQyMTQwNTY=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [CLEVELAND LAKESIDE HOLDINGS LLC](<https://myplace.cuyahogacounty.gov/MTEyMjIwMDc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [JMJ OH PROPERTIES LLC](<https://myplace.cuyahogacounty.gov/MTM1MDkwODc=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
-- [MWH 1A LLC](<https://myplace.cuyahogacounty.gov/MTMyMjMwNTI=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
 - [NEXT CHAPTER CAPITAL LLC](<https://myplace.cuyahogacounty.gov/MTM3MjUwNDM=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
+- [SEAWAVE 4 LLC](<https://myplace.cuyahogacounty.gov/MTM0MjUwNjE=?city=OTk=&searchBy=UGFyY2Vs&dataRequested=UHJvcGVydHkgU3VtbWFyeSBSZXBvcnQ=>) · Cleveland · Recorded buyer
